@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block content %}<section class="form-card"><h1>{{ t.photo }}</h1><p>{{ t.photo_note }}</p><div class="notice">{{ t.uncertain }}</div><form method="post" enctype="multipart/form-data">
+<label>{{ t.crop }}<select name="crop" id="crop">{% for key,c in crops.items() %}<option value="{{ key }}" {% if key==g.user.crop %}selected{% endif %}>{{ c[lang] }}</option>{% endfor %}</select></label>
+<label>{{ t.disease }}<select name="disease" id="disease"><option value="">Not sure / unknown</option></select></label>
+<label>{{ t.photo }}<input type="file" name="photo" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required></label>
+<label>Notes (optional)<textarea name="note" rows="3" maxlength="500" placeholder="When did you first notice the symptoms?"></textarea></label>
+<button class="btn full">{{ t.upload }}</button></form></section>
+<script>
+const data={{ crops|tojson }}; const lang={{ lang|tojson }};
+const crop=document.getElementById('crop'), disease=document.getElementById('disease');
+function update(){ disease.innerHTML='<option value="">Not sure / unknown</option>'; (data[crop.value].diseases||[]).forEach(d=>{let o=document.createElement('option');o.value=d.id;o.textContent=d.names[lang];disease.appendChild(o);});}
+crop.addEventListener('change',update);update();
+</script>{% endblock %}

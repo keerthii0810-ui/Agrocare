@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}
+<section class="hero"><div><span class="eyebrow">🌾 {{ t.tagline }}</span><h1>{{ t.hero }}</h1><p>{{ t.hero_sub }}</p>
+<div class="actions"><a class="btn" href="{{ url_for('register') }}">{{ t.get_started }}</a><a class="btn secondary" href="{{ url_for('diseases') }}">{{ t.learn }}</a></div></div><div class="hero-art">🌱<span>🌾</span><span>🍅</span><span>🧑‍🌾</span></div></section>
+<section class="grid three"><article class="card"><div class="icon">🔎</div><h2>{{ t.crop_diseases }}</h2><p>Browse disease awareness information based on the crop selected.</p><a href="{{ url_for('diseases') }}">{{ t.learn }} →</a></article>
+<article class="card"><div class="icon">📷</div><h2>{{ t.photo }}</h2><p>Upload a plant photo to keep a record and review the related crop information. No automatic diagnosis is claimed.</p><a href="{{ url_for('upload') if g.user else url_for('login') }}">{{ t.upload }} →</a></article>
+<article class="card"><div class="icon">🧪</div><h2>{{ t.soil }}</h2><p>Record soil laboratory values and keep them associated with your account.</p><a href="{{ url_for('soil') if g.user else url_for('login') }}">{{ t.soil }} →</a></article></section>
+{% endblock %}
