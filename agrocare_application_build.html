@@ -1,0 +1,2361 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroCare | Smart Agricultural Assistant</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans + Noto Sans Kannada/Devanagari for crisp script rendering -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Kannada', 'Noto Sans Devanagari', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'Noto Sans Kannada', 'Noto Sans Devanagari', 'sans-serif'],
+                    },
+                    colors: {
+                        agro: {
+                            50: '#f3f8f4',
+                            100: '#e2efe5',
+                            200: '#c6dfcc',
+                            300: '#9ac6a6',
+                            400: '#67a679',
+                            500: '#418756',
+                            600: '#2f6b41',
+                            700: '#275536',
+                            800: '#21442d',
+                            900: '#1c3826',
+                            950: '#0f2015',
+                        },
+                        earth: {
+                            50: '#faf8f5',
+                            100: '#f2eee7',
+                            200: '#e4dbcd',
+                            300: '#d1c2ac',
+                            400: '#b8a185',
+                            500: '#a38665',
+                            600: '#8d6e51',
+                            700: '#745842',
+                            800: '#604a3a',
+                            900: '#503e32',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom subtle animations and scrollbars */
+        body {
+            background-color: #faf8f5;
+            color: #1c3826;
+        }
+        .view-section {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .view-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .nav-link.active {
+            color: #2f6b41;
+            background-color: #e2efe5;
+            font-weight: 600;
+        }
+        .drop-zone-active {
+            border-color: #2f6b41 !important;
+            background-color: #e2efe5 !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- ==================== NAVIGATION BAR ==================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-earth-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Brand Logo -->
+                <button onclick="navigateTo('home')" class="flex items-center gap-2.5 group focus:outline-none">
+                    <div class="w-10 h-10 rounded-xl bg-agro-700 text-white flex items-center justify-center shadow-md group-hover:bg-agro-600 transition">
+                        <i class="fa-solid fa-seedling text-lg"></i>
+                    </div>
+                    <div class="text-left">
+                        <span class="font-display font-extrabold text-xl tracking-tight text-agro-900">Agro<span class="text-agro-500">Care</span></span>
+                    </div>
+                </button>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden lg:flex items-center gap-1" id="desktop-nav">
+                    <button onclick="navigateTo('home')" data-route="home" data-i18n="nav_home" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-earth-800 hover:bg-agro-50 hover:text-agro-700 transition">Home</button>
+                    <button onclick="navigateTo('dashboard')" data-route="dashboard" data-i18n="nav_dashboard" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-earth-800 hover:bg-agro-50 hover:text-agro-700 transition">Dashboard</button>
+                    <button onclick="navigateTo('diseases')" data-route="diseases" data-i18n="nav_diseases" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-earth-800 hover:bg-agro-50 hover:text-agro-700 transition">Diseases</button>
+                    <button onclick="navigateTo('diagnose')" data-route="diagnose" data-i18n="nav_diagnose" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-earth-800 hover:bg-agro-50 hover:text-agro-700 transition">Diagnose</button>
+                    <button onclick="navigateTo('soil')" data-route="soil" data-i18n="nav_soil" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-earth-800 hover:bg-agro-50 hover:text-agro-700 transition">Soil</button>
+                    <button onclick="navigateTo('pesticides')" data-route="pesticides" data-i18n="nav_pesticides" class="nav-link px-3 py-2 rounded-lg text-sm font-medium text-earth-800 hover:bg-agro-50 hover:text-agro-700 transition">Pesticides</button>
+                    <button onclick="navigateTo('admin')" data-route="admin" data-i18n="nav_admin" id="desktop-admin-nav" class="nav-link hidden px-3 py-2 rounded-lg text-sm font-medium text-earth-800 hover:bg-agro-50 hover:text-agro-700 transition">Admin</button>
+                </nav>
+
+                <!-- Language Switcher, Auth Area & Mobile Toggle -->
+                <div class="flex items-center gap-2">
+                    <!-- Desktop Language Selector -->
+                    <div class="hidden sm:flex items-center gap-1.5 bg-agro-50 border border-agro-200 rounded-lg px-2 py-1">
+                        <i class="fa-solid fa-globe text-agro-700 text-xs"></i>
+                        <select id="lang-select-desktop" onchange="setLanguage(this.value)" aria-label="Language" class="bg-transparent text-xs font-semibold text-agro-900 focus:outline-none cursor-pointer">
+                            <option value="en">English</option>
+                            <option value="kn">ಕನ್ನಡ</option>
+                            <option value="hi">हिन्दी</option>
+                        </select>
+                    </div>
+
+                    <div id="auth-nav-area" class="hidden sm:flex items-center gap-2">
+                        <!-- Rendered dynamically -->
+                    </div>
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg text-agro-900 hover:bg-agro-100 focus:outline-none" aria-label="Toggle Menu">
+                        <i class="fa-solid fa-bars text-xl" id="mobile-menu-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden lg:hidden border-t border-earth-200 bg-white px-4 pt-2 pb-4 space-y-1 shadow-lg">
+            <!-- Mobile Language Switcher -->
+            <div class="flex items-center justify-between px-3 py-2 mb-2 rounded-lg bg-agro-50 border border-agro-200">
+                <span class="text-xs font-semibold text-agro-900 flex items-center gap-2">
+                    <i class="fa-solid fa-globe text-agro-700"></i>
+                    <span data-i18n="label_language">Language</span>
+                </span>
+                <select id="lang-select-mobile" onchange="setLanguage(this.value)" aria-label="Language" class="bg-white border border-agro-200 rounded-md px-2 py-1 text-xs font-semibold text-agro-900 focus:outline-none">
+                    <option value="en">English</option>
+                    <option value="kn">ಕನ್ನಡ</option>
+                    <option value="hi">हिन्दी</option>
+                </select>
+            </div>
+
+            <button onclick="navigateTo('home'); toggleMobileMenu()" data-route="home" data-i18n="nav_home" class="nav-link w-full text-left block px-3 py-2.5 rounded-lg text-sm font-medium text-earth-800 hover:bg-agro-50">Home</button>
+            <button onclick="navigateTo('dashboard'); toggleMobileMenu()" data-route="dashboard" data-i18n="nav_dashboard" class="nav-link w-full text-left block px-3 py-2.5 rounded-lg text-sm font-medium text-earth-800 hover:bg-agro-50">Dashboard</button>
+            <button onclick="navigateTo('diseases'); toggleMobileMenu()" data-route="diseases" data-i18n="mob_nav_diseases" class="nav-link w-full text-left block px-3 py-2.5 rounded-lg text-sm font-medium text-earth-800 hover:bg-agro-50">Crop Disease Library</button>
+            <button onclick="navigateTo('diagnose'); toggleMobileMenu()" data-route="diagnose" data-i18n="mob_nav_diagnose" class="nav-link w-full text-left block px-3 py-2.5 rounded-lg text-sm font-medium text-earth-800 hover:bg-agro-50">Diagnose Leaf</button>
+            <button onclick="navigateTo('soil'); toggleMobileMenu()" data-route="soil" data-i18n="mob_nav_soil" class="nav-link w-full text-left block px-3 py-2.5 rounded-lg text-sm font-medium text-earth-800 hover:bg-agro-50">Soil Health</button>
+            <button onclick="navigateTo('pesticides'); toggleMobileMenu()" data-route="pesticides" data-i18n="mob_nav_pesticides" class="nav-link w-full text-left block px-3 py-2.5 rounded-lg text-sm font-medium text-earth-800 hover:bg-agro-50">Pesticide Guide</button>
+            <button onclick="navigateTo('admin'); toggleMobileMenu()" data-route="admin" data-i18n="mob_nav_admin" id="mobile-admin-nav" class="nav-link hidden w-full text-left block px-3 py-2.5 rounded-lg text-sm font-medium text-earth-800 hover:bg-agro-50">Admin Panel</button>
+            <div class="pt-3 border-t border-earth-100 flex gap-2" id="mobile-auth-area">
+                <!-- Rendered dynamically -->
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- 1. HOME / INDEX VIEW -->
+        <section id="view-home" class="view-section active">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-agro-900 via-agro-800 to-agro-700 text-white shadow-xl mb-12">
+                <div class="absolute inset-0 opacity-10">
+                    <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400">
+                        <path fill="#ffffff" d="M0 300 Q 200 200 400 300 T 800 250 L 800 400 L 0 400 Z"/>
+                        <circle cx="650" cy="80" r="120" fill="#ffffff"/>
+                    </svg>
+                </div>
+                <div class="relative z-10 px-6 py-16 md:py-24 md:px-14 max-w-4xl">
+                    <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/20 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase mb-6">
+                        <i class="fa-solid fa-seedling text-agro-200"></i>
+                        <span data-i18n="hero_badge">Precision Agriculture Toolkit</span>
+                    </div>
+                    <h1 data-i18n-html="hero_title" class="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl leading-tight mb-6">
+                        Healthy Crops, <br class="hidden sm:block">Smarter Farming with <span class="text-agro-300">AgroCare</span>
+                    </h1>
+                    <p data-i18n="hero_subtitle" class="text-agro-100 text-base sm:text-lg md:text-xl max-w-2xl mb-8 leading-relaxed">
+                        A smart agricultural toolkit designed to help you protect your harvest. Detect plant diseases, analyze soil chemistry, and access safe treatment guides—all in one place.
+                    </p>
+                    <div class="flex flex-wrap gap-3 sm:gap-4">
+                        <button onclick="navigateTo('diagnose')" class="px-6 py-3.5 rounded-xl bg-white text-agro-900 font-bold text-sm sm:text-base hover:bg-agro-50 shadow-lg transition flex items-center gap-2">
+                            <i class="fa-solid fa-camera-retro text-agro-600"></i>
+                            <span data-i18n="hero_btn_diagnose">Diagnose a Leaf</span>
+                        </button>
+                        <button onclick="navigateTo('soil')" class="px-6 py-3.5 rounded-xl bg-agro-600/80 hover:bg-agro-500 border border-agro-400/50 text-white font-semibold text-sm sm:text-base transition flex items-center gap-2">
+                            <i class="fa-solid fa-flask"></i>
+                            <span data-i18n="hero_btn_soil">Analyze Soil Health</span>
+                        </button>
+                        <button onclick="navigateTo('diseases')" class="px-6 py-3.5 rounded-xl bg-transparent hover:bg-white/10 border border-white/30 text-white font-semibold text-sm sm:text-base transition flex items-center gap-2">
+                            <i class="fa-solid fa-book-open"></i>
+                            <span data-i18n="hero_btn_library">Browse Disease Library</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Features Grid -->
+            <div class="mb-12">
+                <div class="text-center max-w-2xl mx-auto mb-10">
+                    <h2 data-i18n="features_title" class="font-display font-bold text-2xl sm:text-3xl text-agro-900 mb-3">Complete Farming Toolkit</h2>
+                    <p data-i18n="features_subtitle" class="text-earth-600">Designed for smallholder farmers, agronomists, and growers building sustainable farming practices.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Feature 1 -->
+                    <div onclick="navigateTo('diagnose')" class="cursor-pointer group bg-white p-6 rounded-2xl border border-earth-200 shadow-sm hover:shadow-md hover:border-agro-300 transition">
+                        <div class="w-12 h-12 rounded-xl bg-agro-100 text-agro-700 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-microscope"></i>
+                        </div>
+                        <h3 data-i18n="feat1_title" class="font-display font-bold text-lg text-agro-900 mb-2">Disease Detection</h3>
+                        <p data-i18n="feat1_desc" class="text-sm text-earth-600 leading-relaxed">Upload a leaf photo for instant simulated diagnosis, confidence score, and actionable recovery steps.</p>
+                    </div>
+                    <!-- Feature 2 -->
+                    <div onclick="navigateTo('soil')" class="cursor-pointer group bg-white p-6 rounded-2xl border border-earth-200 shadow-sm hover:shadow-md hover:border-agro-300 transition">
+                        <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-vial-circle-check"></i>
+                        </div>
+                        <h3 data-i18n="feat2_title" class="font-display font-bold text-lg text-agro-900 mb-2">Soil Health Analyzer</h3>
+                        <p data-i18n="feat2_desc" class="text-sm text-earth-600 leading-relaxed">Input pH, NPK, moisture, and temperature to receive custom fertilizer amendments and crop pairings.</p>
+                    </div>
+                    <!-- Feature 3 -->
+                    <div onclick="navigateTo('pesticides')" class="cursor-pointer group bg-white p-6 rounded-2xl border border-earth-200 shadow-sm hover:shadow-md hover:border-agro-300 transition">
+                        <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <h3 data-i18n="feat3_title" class="font-display font-bold text-lg text-agro-900 mb-2">Pesticide Guide</h3>
+                        <p data-i18n="feat3_desc" class="text-sm text-earth-600 leading-relaxed">Compare organic and chemical treatments with dosage standards, safety precautions, and waiting periods.</p>
+                    </div>
+                    <!-- Feature 4 -->
+                    <div onclick="navigateTo('diseases')" class="cursor-pointer group bg-white p-6 rounded-2xl border border-earth-200 shadow-sm hover:shadow-md hover:border-agro-300 transition">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-leaf"></i>
+                        </div>
+                        <h3 data-i18n="feat4_title" class="font-display font-bold text-lg text-agro-900 mb-2">Community Library</h3>
+                        <p data-i18n="feat4_desc" class="text-sm text-earth-600 leading-relaxed">Searchable catalog of common crop blights, mildews, rusts, and bacterial spots with prevention tips.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. DASHBOARD VIEW -->
+        <section id="view-dashboard" class="view-section">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+                <div>
+                    <h1 data-i18n="dash_title" class="font-display font-bold text-2xl sm:text-3xl text-agro-900">Farm Dashboard</h1>
+                    <p data-i18n="dash_subtitle" class="text-earth-600 text-sm mt-1">Real-time overview of your scans, soil status, and saved agricultural guides.</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="navigateTo('diagnose')" class="px-4 py-2 rounded-xl bg-agro-700 text-white text-sm font-semibold hover:bg-agro-600 transition flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i>
+                        <span data-i18n="dash_btn_scan">New Scan</span>
+                    </button>
+                    <button onclick="navigateTo('soil')" data-i18n="dash_btn_soil" class="px-4 py-2 rounded-xl bg-white border border-earth-200 text-agro-900 text-sm font-semibold hover:bg-agro-50 transition">
+                        Log Soil Test
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+                <div class="bg-white p-5 rounded-2xl border border-earth-200 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-agro-100 text-agro-700 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-expand"></i>
+                    </div>
+                    <div>
+                        <p data-i18n="stat_total_scans" class="text-xs font-semibold uppercase tracking-wider text-earth-500">Total Scans</p>
+                        <p class="font-display font-bold text-2xl text-agro-900" id="stat-total-scans">14</p>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-earth-200 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div>
+                        <p data-i18n="stat_active_alerts" class="text-xs font-semibold uppercase tracking-wider text-earth-500">Active Alerts</p>
+                        <p class="font-display font-bold text-2xl text-agro-900">2</p>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-earth-200 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-seedling"></i>
+                    </div>
+                    <div>
+                        <p data-i18n="stat_soil_score" class="text-xs font-semibold uppercase tracking-wider text-earth-500">Soil Health Score</p>
+                        <p class="font-display font-bold text-2xl text-agro-900" id="stat-soil-score">84/100</p>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-earth-200 shadow-sm flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-bookmark"></i>
+                    </div>
+                    <div>
+                        <p data-i18n="stat_saved_guides" class="text-xs font-semibold uppercase tracking-wider text-earth-500">Saved Guides</p>
+                        <p class="font-display font-bold text-2xl text-agro-900" id="stat-saved-guides">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Log & Quick Actions -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white rounded-2xl border border-earth-200 shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-earth-100 flex justify-between items-center">
+                        <h2 data-i18n="dash_activity_title" class="font-display font-bold text-lg text-agro-900">Recent Activity Log</h2>
+                        <button onclick="clearActivityLog()" data-i18n="dash_clear_log" class="text-xs text-earth-500 hover:text-rose-600 transition">Clear Log</button>
+                    </div>
+                    <ul id="activity-log-list" class="divide-y divide-earth-100 text-sm">
+                        <!-- Populated via JS -->
+                    </ul>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-earth-200 shadow-sm p-6">
+                    <h2 data-i18n="dash_quick_title" class="font-display font-bold text-lg text-agro-900 mb-4">Quick Actions</h2>
+                    <div class="space-y-3">
+                        <button onclick="navigateTo('diagnose')" class="w-full p-3 rounded-xl border border-earth-200 hover:border-agro-400 hover:bg-agro-50 flex items-center gap-3 text-left transition">
+                            <span class="w-9 h-9 rounded-lg bg-agro-100 text-agro-700 flex items-center justify-center"><i class="fa-solid fa-upload"></i></span>
+                            <div>
+                                <p data-i18n="qa1_title" class="font-semibold text-sm text-agro-900">Upload Leaf Photo</p>
+                                <p data-i18n="qa1_desc" class="text-xs text-earth-500">Run diagnostic analysis</p>
+                            </div>
+                        </button>
+                        <button onclick="navigateTo('soil')" class="w-full p-3 rounded-xl border border-earth-200 hover:border-agro-400 hover:bg-agro-50 flex items-center gap-3 text-left transition">
+                            <span class="w-9 h-9 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center"><i class="fa-solid fa-flask"></i></span>
+                            <div>
+                                <p data-i18n="qa2_title" class="font-semibold text-sm text-agro-900">Calculate NPK Balance</p>
+                                <p data-i18n="qa2_desc" class="text-xs text-earth-500">Get fertilizer recommendations</p>
+                            </div>
+                        </button>
+                        <button onclick="navigateTo('pesticides')" class="w-full p-3 rounded-xl border border-earth-200 hover:border-agro-400 hover:bg-agro-50 flex items-center gap-3 text-left transition">
+                            <span class="w-9 h-9 rounded-lg bg-sky-100 text-sky-800 flex items-center justify-center"><i class="fa-solid fa-spray-can-sparkles"></i></span>
+                            <div>
+                                <p data-i18n="qa3_title" class="font-semibold text-sm text-agro-900">Check Pesticide Dosage</p>
+                                <p data-i18n="qa3_desc" class="text-xs text-earth-500">Safe organic & chemical options</p>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. CROP DISEASE LIBRARY VIEW -->
+        <section id="view-diseases" class="view-section">
+            <div class="mb-8">
+                <h1 data-i18n="dis_title" class="font-display font-bold text-2xl sm:text-3xl text-agro-900 mb-2">Crop Disease Library</h1>
+                <p data-i18n="dis_subtitle" class="text-earth-600 text-sm">Browse verified symptoms, organic/chemical remedies, and prevention strategies.</p>
+            </div>
+
+            <!-- Search & Filters -->
+            <div class="bg-white p-4 rounded-2xl border border-earth-200 shadow-sm mb-6 flex flex-col md:flex-row gap-3">
+                <div class="relative flex-grow">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-earth-400"></i>
+                    <input type="text" id="disease-search" oninput="renderDiseases()" data-i18n-placeholder="dis_search_placeholder" placeholder="Search disease, crop, or symptom..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-earth-200 text-sm focus:outline-none focus:ring-2 focus:ring-agro-500">
+                </div>
+                <select id="disease-crop-filter" onchange="renderDiseases()" class="px-4 py-2.5 rounded-xl border border-earth-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-agro-500">
+                    <option value="All" data-i18n="filter_all_crops">All Crops</option>
+                    <option value="Tomato" data-i18n="crop_Tomato">Tomato</option>
+                    <option value="Potato" data-i18n="crop_Potato">Potato</option>
+                    <option value="Wheat" data-i18n="crop_Wheat">Wheat</option>
+                    <option value="Pepper" data-i18n="crop_Pepper">Pepper</option>
+                    <option value="Grape" data-i18n="crop_Grape">Grape</option>
+                </select>
+                <select id="disease-severity-filter" onchange="renderDiseases()" class="px-4 py-2.5 rounded-xl border border-earth-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-agro-500">
+                    <option value="All" data-i18n="filter_all_sev">All Severities</option>
+                    <option value="High" data-i18n="sev_opt_High">High Severity</option>
+                    <option value="Moderate" data-i18n="sev_opt_Moderate">Moderate Severity</option>
+                    <option value="Low" data-i18n="sev_opt_Low">Low Severity</option>
+                </select>
+            </div>
+
+            <!-- Disease Cards Grid -->
+            <div id="diseases-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Populated via JS -->
+            </div>
+        </section>
+
+        <!-- 4. LEAF IMAGE UPLOAD & DIAGNOSIS VIEW -->
+        <section id="view-diagnose" class="view-section">
+            <div class="mb-8">
+                <h1 data-i18n="diag_title" class="font-display font-bold text-2xl sm:text-3xl text-agro-900 mb-2">Leaf Disease Diagnosis</h1>
+                <p data-i18n="diag_subtitle" class="text-earth-600 text-sm">Upload a clear photo of an affected crop leaf for an instant simulated diagnostic analysis.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Upload Panel -->
+                <div class="bg-white p-6 rounded-2xl border border-earth-200 shadow-sm">
+                    <label data-i18n="diag_step1" class="block text-sm font-semibold text-agro-900 mb-2">1. Select Crop Type</label>
+                    <select id="diagnose-crop-select" class="w-full px-4 py-2.5 rounded-xl border border-earth-200 text-sm mb-5 focus:outline-none focus:ring-2 focus:ring-agro-500">
+                        <option value="Tomato" data-i18n="crop_Tomato">Tomato</option>
+                        <option value="Potato" data-i18n="crop_Potato">Potato</option>
+                        <option value="Wheat" data-i18n="crop_Wheat">Wheat</option>
+                        <option value="Pepper" data-i18n="crop_Pepper_full">Bell Pepper</option>
+                        <option value="Grape" data-i18n="crop_Grape">Grape</option>
+                    </select>
+
+                    <label data-i18n="diag_step_condition" class="block text-sm font-semibold text-agro-900 mb-2">2. Leaf Condition (Demo / Verification)</label>
+                    <select id="diagnose-condition-select" class="w-full px-4 py-2.5 rounded-xl border border-earth-200 text-sm mb-5 focus:outline-none focus:ring-2 focus:ring-agro-500">
+                        <option value="auto" data-i18n="cond_auto">Auto-detect from image (healthy vs. issue)</option>
+                        <option value="healthy" data-i18n="cond_healthy">Normal / Healthy Crop</option>
+                        <option value="diseased" data-i18n="cond_diseased">Diseased / Issue Detected</option>
+                    </select>
+
+                    <label data-i18n="diag_step2" class="block text-sm font-semibold text-agro-900 mb-2">3. Upload Leaf Image</label>
+                    <div id="drop-zone" class="border-2 border-dashed border-agro-300 rounded-2xl p-8 text-center bg-agro-50/50 cursor-pointer hover:bg-agro-50 transition mb-5">
+                        <input type="file" id="leaf-file-input" accept="image/*" class="hidden">
+                        <div id="upload-placeholder">
+                            <div class="w-14 h-14 mx-auto rounded-2xl bg-agro-100 text-agro-700 flex items-center justify-center text-2xl mb-3">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            </div>
+                            <p data-i18n="diag_drop_text" class="text-sm font-semibold text-agro-900">Drag & drop leaf image here</p>
+                            <p data-i18n="diag_drop_sub" class="text-xs text-earth-500 mt-1">or click to browse (JPG, PNG, WEBP)</p>
+                        </div>
+                        <div id="upload-preview-container" class="hidden">
+                            <img id="upload-preview-img" src="" alt="Leaf preview" class="max-h-56 mx-auto rounded-xl shadow-sm object-cover mb-3">
+                            <p id="upload-file-name" class="text-xs font-medium text-agro-800 truncate"></p>
+                            <button type="button" onclick="resetUpload(event)" data-i18n="diag_remove_img" class="mt-2 text-xs text-rose-600 hover:underline font-medium">Remove image</button>
+                        </div>
+                    </div>
+
+                    <button id="run-diagnosis-btn" onclick="runDiagnosis()" class="w-full py-3.5 rounded-xl bg-agro-700 text-white font-bold text-sm hover:bg-agro-600 shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span data-i18n="diag_btn_run">Run Diagnostic Analysis</span>
+                    </button>
+                    <p class="text-[11px] text-center text-earth-500 mt-3">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span data-i18n="diag_demo_note">Demo mode: uses client-side simulated diagnosis matching the selected crop.</span>
+                    </p>
+                </div>
+
+                <!-- Diagnosis Result Panel -->
+                <div class="bg-white p-6 rounded-2xl border border-earth-200 shadow-sm flex flex-col justify-center">
+                    <div id="diagnosis-empty" class="text-center py-12 text-earth-400">
+                        <i class="fa-solid fa-notes-medical text-5xl mb-3 opacity-50"></i>
+                        <p data-i18n="diag_empty_title" class="text-sm font-medium text-earth-600">No analysis run yet</p>
+                        <p data-i18n="diag_empty_sub" class="text-xs mt-1">Upload an image and click "Run Diagnostic Analysis" to see results.</p>
+                    </div>
+
+                    <div id="diagnosis-loading" class="hidden text-center py-12">
+                        <i class="fa-solid fa-circle-notch fa-spin text-4xl text-agro-600 mb-3"></i>
+                        <p data-i18n="diag_loading_title" class="text-sm font-semibold text-agro-900">Analyzing leaf patterns & discoloration...</p>
+                        <p data-i18n="diag_loading_sub" class="text-xs text-earth-500 mt-1">Comparing against AgroCare disease dataset</p>
+                    </div>
+
+                    <div id="diagnosis-result" class="hidden space-y-5">
+                        <div class="flex items-start justify-between border-b border-earth-100 pb-4">
+                            <div>
+                                <span data-i18n="diag_detected_label" class="text-xs font-bold uppercase tracking-wider text-agro-600">Detected Issue</span>
+                                <h2 id="diag-disease-name" class="font-display font-bold text-2xl text-agro-900 mt-0.5">--</h2>
+                                <p id="diag-crop-badge" class="text-xs text-earth-600 mt-1">Crop: --</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-agro-50 p-4 rounded-xl border border-agro-200">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-agro-800 mb-1.5"><i class="fa-solid fa-leaf mr-1"></i> <span data-i18n="diag_organic_label">Organic Action Plan</span></h3>
+                            <p id="diag-organic" class="text-sm text-agro-900 leading-relaxed"></p>
+                        </div>
+
+                        <div id="diag-pesticide-box" class="bg-sky-50 p-4 rounded-xl border border-sky-200">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-sky-900 mb-1.5"><i class="fa-solid fa-spray-can-sparkles mr-1"></i> <span data-i18n="diag_pesticide_label">Suitable Pesticide Guide</span></h3>
+                            <p id="diag-pesticide-summary" class="text-sm text-sky-950 leading-relaxed"></p>
+                        </div>
+
+                        <div class="bg-earth-50 p-4 rounded-xl border border-earth-200">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-earth-800 mb-1.5"><i class="fa-solid fa-shield-virus mr-1"></i> <span data-i18n="diag_prevention_label">Prevention Tip</span></h3>
+                            <p id="diag-prevention" class="text-sm text-earth-800 leading-relaxed"></p>
+                        </div>
+
+                        <div id="diag-action-buttons" class="flex gap-3 pt-2">
+                            <button id="diag-guide-btn" onclick="openDiseaseDetail(currentDiagnosedDiseaseId)" data-i18n="diag_btn_guide" class="flex-1 py-2.5 rounded-xl bg-agro-700 text-white text-sm font-semibold hover:bg-agro-600 transition">View Full Guide</button>
+                            <button id="diag-pesticide-btn" onclick="navigateTo('pesticides')" data-i18n="diag_btn_pesticides" class="flex-1 py-2.5 rounded-xl border border-earth-200 text-agro-900 text-sm font-semibold hover:bg-agro-50 transition">Pesticide Guide</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. SOIL HEALTH & RECOMMENDATIONS VIEW -->
+        <section id="view-soil" class="view-section">
+            <div class="mb-8">
+                <h1 data-i18n="soil_title" class="font-display font-bold text-2xl sm:text-3xl text-agro-900 mb-2">Soil Health Analyzer</h1>
+                <p data-i18n="soil_subtitle" class="text-earth-600 text-sm">Enter your field's soil test metrics to get instant amendment advice and ideal crop pairings.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                <!-- Input Form -->
+                <form id="soil-form" onsubmit="analyzeSoil(event)" class="lg:col-span-2 bg-white p-6 rounded-2xl border border-earth-200 shadow-sm space-y-4">
+                    <div>
+                        <div class="flex justify-between text-sm font-semibold text-agro-900 mb-1">
+                            <label for="soil-ph" data-i18n="soil_ph_label">Soil pH Level (0 - 14)</label>
+                            <span id="soil-ph-val" class="text-agro-600">6.5</span>
+                        </div>
+                        <input type="range" id="soil-ph" min="3.5" max="9.5" step="0.1" value="6.5" oninput="document.getElementById('soil-ph-val').textContent=this.value" class="w-full accent-agro-600">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3">
+                        <div>
+                            <label data-i18n="soil_n_label" class="block text-xs font-semibold text-earth-700 mb-1">Nitrogen (N)</label>
+                            <input type="number" id="soil-n" value="45" min="0" max="200" required class="w-full px-3 py-2 rounded-xl border border-earth-200 text-sm focus:ring-2 focus:ring-agro-500 focus:outline-none">
+                            <span class="text-[10px] text-earth-400">mg/kg</span>
+                        </div>
+                        <div>
+                            <label data-i18n="soil_p_label" class="block text-xs font-semibold text-earth-700 mb-1">Phosphorus (P)</label>
+                            <input type="number" id="soil-p" value="35" min="0" max="200" required class="w-full px-3 py-2 rounded-xl border border-earth-200 text-sm focus:ring-2 focus:ring-agro-500 focus:outline-none">
+                            <span class="text-[10px] text-earth-400">mg/kg</span>
+                        </div>
+                        <div>
+                            <label data-i18n="soil_k_label" class="block text-xs font-semibold text-earth-700 mb-1">Potassium (K)</label>
+                            <input type="number" id="soil-k" value="50" min="0" max="200" required class="w-full px-3 py-2 rounded-xl border border-earth-200 text-sm focus:ring-2 focus:ring-agro-500 focus:outline-none">
+                            <span class="text-[10px] text-earth-400">mg/kg</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label data-i18n="soil_moisture_label" class="block text-xs font-semibold text-earth-700 mb-1">Moisture (%)</label>
+                            <input type="number" id="soil-moisture" value="42" min="0" max="100" required class="w-full px-3 py-2 rounded-xl border border-earth-200 text-sm focus:ring-2 focus:ring-agro-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label data-i18n="soil_temp_label" class="block text-xs font-semibold text-earth-700 mb-1">Temperature (°C)</label>
+                            <input type="number" id="soil-temp" value="24" min="-10" max="55" required class="w-full px-3 py-2 rounded-xl border border-earth-200 text-sm focus:ring-2 focus:ring-agro-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 rounded-xl bg-agro-700 text-white font-bold text-sm hover:bg-agro-600 shadow-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-calculator"></i>
+                        <span data-i18n="soil_btn_generate">Generate Recommendations</span>
+                    </button>
+                </form>
+
+                <!-- Recommendations Output -->
+                <div id="soil-results" class="lg:col-span-3 bg-white p-6 rounded-2xl border border-earth-200 shadow-sm space-y-6">
+                    <div class="flex items-center justify-between border-b border-earth-100 pb-4">
+                        <div>
+                            <h2 data-i18n="soil_report_title" class="font-display font-bold text-xl text-agro-900">Soil Analysis Report</h2>
+                            <p data-i18n="soil_report_sub" class="text-xs text-earth-500">Adjust the sliders and submit to recalculate.</p>
+                        </div>
+                        <div class="text-center bg-agro-100 px-4 py-2 rounded-xl">
+                            <span data-i18n="soil_score_label" class="block text-[10px] font-bold uppercase text-agro-700">Health Score</span>
+                            <span id="soil-score-display" class="font-display font-extrabold text-2xl text-agro-900">84</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-bold text-agro-900 mb-3"><i class="fa-solid fa-list-check text-agro-600 mr-1.5"></i> <span data-i18n="soil_amend_title">Tailored Amendments</span></h3>
+                        <ul id="soil-amendments-list" class="space-y-2.5 text-sm text-earth-700">
+                            <!-- Populated by JS -->
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-bold text-agro-900 mb-3"><i class="fa-solid fa-wheat-awn text-amber-600 mr-1.5"></i> <span data-i18n="soil_crops_title">Optimal Crop Suggestions</span></h3>
+                        <div id="soil-crops-list" class="flex flex-wrap gap-2">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. PESTICIDE & TREATMENT GUIDE VIEW -->
+        <section id="view-pesticides" class="view-section">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h1 data-i18n="pest_title" class="font-display font-bold text-2xl sm:text-3xl text-agro-900">Pesticide & Treatment Guide</h1>
+                    <p data-i18n="pest_subtitle" class="text-earth-600 text-sm mt-1">Reference table for dosage, safety gear, and pre-harvest waiting periods.</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="filterPesticides('All')" data-i18n="pest_filter_all" class="pest-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-agro-700 text-white transition" data-type="All">All</button>
+                    <button onclick="filterPesticides('Organic')" data-i18n="pest_filter_organic" class="pest-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white border border-earth-200 text-earth-700 hover:bg-agro-50 transition" data-type="Organic">Organic</button>
+                    <button onclick="filterPesticides('Chemical')" data-i18n="pest_filter_chemical" class="pest-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white border border-earth-200 text-earth-700 hover:bg-agro-50 transition" data-type="Chemical">Chemical</button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-earth-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-agro-50 text-agro-900 text-xs uppercase tracking-wider border-b border-earth-200">
+                            <tr>
+                                <th data-i18n="th_product" class="px-5 py-3.5 font-bold">Product / Active</th>
+                                <th data-i18n="th_type" class="px-5 py-3.5 font-bold">Type</th>
+                                <th data-i18n="th_targets" class="px-5 py-3.5 font-bold">Target Pests / Diseases</th>
+                                <th data-i18n="th_dosage" class="px-5 py-3.5 font-bold">Dosage</th>
+                                <th data-i18n="th_waiting" class="px-5 py-3.5 font-bold">Waiting Period</th>
+                                <th data-i18n="th_safety" class="px-5 py-3.5 font-bold">Safety Precautions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pesticide-table-body" class="divide-y divide-earth-100 text-earth-700">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. ADMIN PANEL VIEW -->
+        <section id="view-admin" class="view-section">
+            <div class="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h1 data-i18n="admin_title" class="font-display font-bold text-2xl sm:text-3xl text-agro-900">Admin Console</h1>
+                    <p data-i18n="admin_subtitle" class="text-earth-600 text-sm mt-1">Manage community submissions, registered farmers, and dataset metrics.</p>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+                    <i class="fa-solid fa-lock"></i>
+                    <span data-i18n="admin_badge">Simulated Admin View</span>
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
+                <div class="bg-white p-5 rounded-2xl border border-earth-200 shadow-sm">
+                    <p data-i18n="admin_stat_growers" class="text-xs font-semibold uppercase text-earth-500">Registered Growers</p>
+                    <p class="font-display font-bold text-3xl text-agro-900 mt-1">1,284</p>
+                    <p class="text-xs text-agro-600 mt-1"><i class="fa-solid fa-arrow-trend-up"></i> <span data-i18n="admin_stat_growers_sub">+12% this month</span></p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-earth-200 shadow-sm">
+                    <p data-i18n="admin_stat_pending" class="text-xs font-semibold uppercase text-earth-500">Pending Leaf Submissions</p>
+                    <p class="font-display font-bold text-3xl text-agro-900 mt-1">19</p>
+                    <p data-i18n="admin_stat_pending_sub" class="text-xs text-amber-600 mt-1">Awaiting agronomist review</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-earth-200 shadow-sm">
+                    <p data-i18n="admin_stat_entries" class="text-xs font-semibold uppercase text-earth-500">Dataset Entries</p>
+                    <p class="font-display font-bold text-3xl text-agro-900 mt-1">6</p>
+                    <p data-i18n="admin_stat_entries_sub" class="text-xs text-earth-500 mt-1">Verified Crop Catalog</p>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-earth-200 shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b border-earth-100">
+                    <h2 data-i18n="admin_table_title" class="font-display font-bold text-lg text-agro-900">Recent Community Submissions</h2>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-earth-50 text-earth-600 text-xs uppercase border-b border-earth-200">
+                            <tr>
+                                <th data-i18n="admin_th_user" class="px-6 py-3">User</th>
+                                <th data-i18n="admin_th_crop" class="px-6 py-3">Crop</th>
+                                <th data-i18n="admin_th_issue" class="px-6 py-3">Reported Issue</th>
+                                <th data-i18n="admin_th_status" class="px-6 py-3">Status</th>
+                                <th data-i18n="admin_th_action" class="px-6 py-3 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-submissions-body" class="divide-y divide-earth-100">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== DISEASE DETAIL MODAL ==================== -->
+    <div id="disease-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-earth-200">
+            <div class="sticky top-0 bg-white px-6 py-4 border-b border-earth-100 flex justify-between items-center">
+                <div>
+                    <span id="modal-crop" class="text-xs font-bold uppercase tracking-wider text-agro-600">Crop</span>
+                    <h2 id="modal-title" class="font-display font-bold text-2xl text-agro-900">Disease Name</h2>
+                </div>
+                <button onclick="closeDiseaseModal()" class="w-9 h-9 rounded-full bg-earth-100 hover:bg-earth-200 text-earth-700 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-5 text-sm">
+                <div class="flex items-center gap-3">
+                    <span id="modal-severity" class="px-3 py-1 rounded-full text-xs font-bold">Severity</span>
+                    <button id="modal-save-btn" onclick="toggleSaveCurrentGuide()" class="px-3 py-1 rounded-full text-xs font-semibold border border-agro-300 text-agro-700 hover:bg-agro-50 transition">
+                        <i class="fa-regular fa-bookmark mr-1"></i> Save Guide
+                    </button>
+                </div>
+                <div>
+                    <h3 data-i18n="modal_symptoms" class="font-bold text-agro-900 mb-1">Symptoms</h3>
+                    <p id="modal-symptoms" class="text-earth-700 leading-relaxed"></p>
+                </div>
+                <div>
+                    <h3 data-i18n="modal_causes" class="font-bold text-agro-900 mb-1">Causes</h3>
+                    <p id="modal-causes" class="text-earth-700 leading-relaxed"></p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-agro-50 p-4 rounded-xl border border-agro-200">
+                        <h3 class="font-bold text-agro-800 mb-1"><i class="fa-solid fa-leaf mr-1"></i> <span data-i18n="modal_organic">Organic Treatment</span></h3>
+                        <p id="modal-organic" class="text-agro-900 leading-relaxed"></p>
+                    </div>
+                    <div class="bg-sky-50 p-4 rounded-xl border border-sky-200">
+                        <h3 class="font-bold text-sky-900 mb-1"><i class="fa-solid fa-flask mr-1"></i> <span data-i18n="modal_chemical">Chemical Treatment</span></h3>
+                        <p id="modal-chemical" class="text-sky-950 leading-relaxed"></p>
+                    </div>
+                </div>
+                <div class="bg-earth-50 p-4 rounded-xl border border-earth-200">
+                    <h3 class="font-bold text-earth-900 mb-1"><i class="fa-solid fa-shield-halved mr-1"></i> <span data-i18n="modal_prevention">Prevention Tips</span></h3>
+                    <p id="modal-prevention" class="text-earth-800 leading-relaxed"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== AUTH MODAL (LOGIN / REGISTER) ==================== -->
+    <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-earth-200 overflow-hidden">
+            <div class="px-6 py-4 border-b border-earth-100 flex justify-between items-center bg-agro-50">
+                <h2 id="auth-modal-title" class="font-display font-bold text-xl text-agro-900">Sign In to AgroCare</h2>
+                <button onclick="closeAuthModal()" class="w-8 h-8 rounded-full hover:bg-agro-100 text-agro-800 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="p-6 space-y-4">
+                <div>
+                    <label data-i18n="auth_role_label" class="block text-xs font-semibold text-earth-700 mb-2">Select Role</label>
+                    <div class="grid grid-cols-3 gap-2" id="role-selector-group">
+                        <button type="button" onclick="selectAuthRole('farmer')" data-role="farmer" class="role-btn flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl border-2 border-agro-600 bg-agro-50 text-agro-800 text-xs font-bold transition">
+                            <i class="fa-solid fa-tractor text-sm"></i>
+                            <span data-i18n="role_farmer">Farmer</span>
+                        </button>
+                        <button type="button" onclick="selectAuthRole('agronomist')" data-role="agronomist" class="role-btn flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl border-2 border-earth-200 bg-white text-earth-700 hover:border-sky-300 text-xs font-semibold transition">
+                            <i class="fa-solid fa-user-doctor text-sm"></i>
+                            <span data-i18n="role_agronomist_short">Expert</span>
+                        </button>
+                        <button type="button" onclick="selectAuthRole('admin')" data-role="admin" class="role-btn flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl border-2 border-earth-200 bg-white text-earth-700 hover:border-amber-300 text-xs font-semibold transition">
+                            <i class="fa-solid fa-user-shield text-sm"></i>
+                            <span data-i18n="role_admin">Admin</span>
+                        </button>
+                    </div>
+                    <input type="hidden" id="auth-role" value="farmer">
+                </div>
+                <div id="auth-name-field" class="hidden">
+                    <label data-i18n="auth_name_label" class="block text-xs font-semibold text-earth-700 mb-1">Full Name</label>
+                    <input type="text" id="auth-name" data-i18n-placeholder="auth_name_placeholder" placeholder="e.g. Aarav Sharma" class="w-full px-3.5 py-2.5 rounded-xl border border-earth-200 text-sm focus:ring-2 focus:ring-agro-500 focus:outline-none">
+                </div>
+                <div>
+                    <label data-i18n="auth_email_label" class="block text-xs font-semibold text-earth-700 mb-1">Email Address</label>
+                    <input type="email" id="auth-email" required data-i18n-placeholder="auth_email_placeholder" placeholder="farmer@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-earth-200 text-sm focus:ring-2 focus:ring-agro-500 focus:outline-none">
+                </div>
+                <div>
+                    <label data-i18n="auth_password_label" class="block text-xs font-semibold text-earth-700 mb-1">Password</label>
+                    <input type="password" id="auth-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-earth-200 text-sm focus:ring-2 focus:ring-agro-500 focus:outline-none">
+                </div>
+                <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl bg-agro-700 text-white font-bold text-sm hover:bg-agro-600 transition">Login</button>
+                <p class="text-center text-xs text-earth-600">
+                    <span id="auth-toggle-text">Don't have an account?</span>
+                    <button type="button" onclick="toggleAuthMode()" id="auth-toggle-btn" class="font-bold text-agro-700 hover:underline ml-1">Register</button>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-agro-900 text-white px-5 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2.5">
+        <i class="fa-solid fa-circle-check text-agro-300"></i>
+        <span id="toast-msg">Notification</span>
+    </div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white border-t border-earth-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-earth-600">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-seedling text-agro-600"></i>
+                <span class="font-display font-bold text-agro-900">AgroCare</span>
+                <span class="text-earth-400">•</span>
+                <span data-i18n="footer_tagline">Smart Agricultural Assistant</span>
+            </div>
+            <p data-i18n="footer_note" class="text-xs text-center sm:text-right">
+                Built for sustainable farming communities.
+            </p>
+        </div>
+    </footer>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+        // --- Translations Dictionary (English, Kannada, Hindi) ---
+        const TRANSLATIONS = {
+            en: {
+                page_title: 'AgroCare | Smart Agricultural Assistant',
+                label_language: 'Language',
+                nav_home: 'Home',
+                nav_dashboard: 'Dashboard',
+                nav_diseases: 'Diseases',
+                nav_diagnose: 'Diagnose',
+                nav_soil: 'Soil',
+                nav_pesticides: 'Pesticides',
+                nav_admin: 'Admin',
+                mob_nav_diseases: 'Crop Disease Library',
+                mob_nav_diagnose: 'Diagnose Leaf',
+                mob_nav_soil: 'Soil Health',
+                mob_nav_pesticides: 'Pesticide Guide',
+                mob_nav_admin: 'Admin Panel',
+                btn_login: 'Login',
+                btn_register: 'Register',
+                btn_logout: 'Logout',
+                hero_badge: 'Precision Agriculture Toolkit',
+                hero_title: 'Healthy Crops, <br class="hidden sm:block">Smarter Farming with <span class="text-agro-300">AgroCare</span>',
+                hero_subtitle: 'A smart agricultural toolkit designed to help you protect your harvest. Detect plant diseases, analyze soil chemistry, and access safe treatment guides—all in one place.',
+                hero_btn_diagnose: 'Diagnose a Leaf',
+                hero_btn_soil: 'Analyze Soil Health',
+                hero_btn_library: 'Browse Disease Library',
+                features_title: 'Complete Farming Toolkit',
+                features_subtitle: 'Designed for smallholder farmers, agronomists, and growers building sustainable farming practices.',
+                feat1_title: 'Disease Detection',
+                feat1_desc: 'Upload a leaf photo for instant simulated diagnosis, confidence score, and actionable recovery steps.',
+                feat2_title: 'Soil Health Analyzer',
+                feat2_desc: 'Input pH, NPK, moisture, and temperature to receive custom fertilizer amendments and crop pairings.',
+                feat3_title: 'Pesticide Guide',
+                feat3_desc: 'Compare organic and chemical treatments with dosage standards, safety precautions, and waiting periods.',
+                feat4_title: 'Community Library',
+                feat4_desc: 'Searchable catalog of common crop blights, mildews, rusts, and bacterial spots with prevention tips.',
+                dash_title: 'Farm Dashboard',
+                dash_subtitle: 'Real-time overview of your scans, soil status, and saved agricultural guides.',
+                dash_btn_scan: 'New Scan',
+                dash_btn_soil: 'Log Soil Test',
+                stat_total_scans: 'Total Scans',
+                stat_active_alerts: 'Active Alerts',
+                stat_soil_score: 'Soil Health Score',
+                stat_saved_guides: 'Saved Guides',
+                dash_activity_title: 'Recent Activity Log',
+                dash_clear_log: 'Clear Log',
+                dash_no_activity: 'No recent activity logged.',
+                dash_quick_title: 'Quick Actions',
+                qa1_title: 'Upload Leaf Photo',
+                qa1_desc: 'Run diagnostic analysis',
+                qa2_title: 'Calculate NPK Balance',
+                qa2_desc: 'Get fertilizer recommendations',
+                qa3_title: 'Check Pesticide Dosage',
+                qa3_desc: 'Safe organic & chemical options',
+                dis_title: 'Crop Disease Library',
+                dis_subtitle: 'Browse verified symptoms, organic/chemical remedies, and prevention strategies.',
+                dis_search_placeholder: 'Search disease, crop, or symptom...',
+                filter_all_crops: 'All Crops',
+                filter_all_sev: 'All Severities',
+                sev_High: 'High',
+                sev_Moderate: 'Moderate',
+                sev_Low: 'Low',
+                sev_opt_High: 'High Severity',
+                sev_opt_Moderate: 'Moderate Severity',
+                sev_opt_Low: 'Low Severity',
+                sev_suffix: 'Severity',
+                crop_Tomato: 'Tomato',
+                crop_Potato: 'Potato',
+                crop_Wheat: 'Wheat',
+                crop_Pepper: 'Pepper',
+                crop_Pepper_full: 'Bell Pepper',
+                crop_Grape: 'Grape',
+                dis_no_match: 'No matching crop diseases found.',
+                dis_view_guide: 'View Guide',
+                diag_title: 'Leaf Disease Diagnosis',
+                diag_subtitle: 'Upload a clear photo of an affected crop leaf for an instant simulated diagnostic analysis.',
+                diag_step1: '1. Select Crop Type',
+                diag_step2: '2. Upload Leaf Image',
+                diag_drop_text: 'Drag & drop leaf image here',
+                diag_drop_sub: 'or click to browse (JPG, PNG, WEBP)',
+                diag_remove_img: 'Remove image',
+                diag_btn_run: 'Run Diagnostic Analysis',
+                diag_demo_note: 'Demo mode: uses client-side simulated diagnosis matching the selected crop.',
+                diag_empty_title: 'No analysis run yet',
+                diag_empty_sub: 'Upload an image and click "Run Diagnostic Analysis" to see results.',
+                diag_loading_title: 'Analyzing leaf patterns & discoloration...',
+                diag_loading_sub: 'Comparing against AgroCare disease dataset',
+                diag_step_condition: '2. Leaf Condition (Demo / Verification)',
+                cond_auto: 'Auto-detect from image (healthy vs. issue)',
+                cond_healthy: 'Normal / Healthy Crop',
+                cond_diseased: 'Diseased / Issue Detected',
+                diag_no_issue_label: 'Status',
+                diag_no_issue_title: 'No Detected Issue',
+                diag_healthy_badge: 'Healthy Crop • No disease symptoms found',
+                diag_healthy_awareness: 'Keep leaves dry during irrigation, maintain balanced soil nutrients, and inspect weekly for early pests.',
+                diag_healthy_prevention: 'Continue crop rotation, sanitize tools, and avoid over-fertilizing.',
+                diag_pesticide_label: 'Suitable Pesticide Guide',
+                diag_mismatch_warning: 'Image mismatch warning: The uploaded image filename/appearance suggests {detectedCrop}, which differs from selected {selectedCrop}. Showing results for the detected crop.',
+                diag_detected_label: 'Detected Issue',
+                diag_confidence_label: 'Confidence',
+                diag_organic_label: 'Organic Action Plan',
+                diag_prevention_label: 'Prevention Tip',
+                diag_btn_guide: 'View Full Guide',
+                diag_btn_pesticides: 'Pesticide Guide',
+                label_crop: 'Crop',
+                soil_title: 'Soil Health Analyzer',
+                soil_subtitle: "Enter your field's soil test metrics to get instant amendment advice and ideal crop pairings.",
+                soil_ph_label: 'Soil pH Level (0 - 14)',
+                soil_n_label: 'Nitrogen (N)',
+                soil_p_label: 'Phosphorus (P)',
+                soil_k_label: 'Potassium (K)',
+                soil_moisture_label: 'Moisture (%)',
+                soil_temp_label: 'Temperature (°C)',
+                soil_btn_generate: 'Generate Recommendations',
+                soil_report_title: 'Soil Analysis Report',
+                soil_report_sub: 'Adjust the sliders and submit to recalculate.',
+                soil_score_label: 'Health Score',
+                soil_amend_title: 'Tailored Amendments',
+                soil_crops_title: 'Optimal Crop Suggestions',
+                soil_amend_acidic: 'Soil is acidic (pH {ph}). Apply agricultural lime (200–400 kg/acre) to raise pH.',
+                soil_amend_alkaline: 'Soil is alkaline (pH {ph}). Incorporate elemental sulfur or organic compost.',
+                soil_amend_ideal: 'pH level ({ph}) is in the ideal slightly acidic to neutral zone for most crops.',
+                soil_amend_low_n: 'Low Nitrogen: Add well-rotted manure, blood meal, or urea top-dressing.',
+                soil_amend_low_p: 'Low Phosphorus: Supplement with bone meal or rock phosphate to boost root strength.',
+                soil_amend_low_k: 'Low Potassium: Apply wood ash or muriate of potash to improve disease resistance.',
+                soil_amend_low_m: 'Low Moisture: Increase irrigation frequency and apply organic straw mulch.',
+                soil_amend_high_m: 'Excess Moisture: Improve field drainage to prevent root rot and fungal blights.',
+                sc_potatoes: 'Potatoes',
+                sc_blueberries: 'Blueberries',
+                sc_sweet_potatoes: 'Sweet Potatoes',
+                sc_asparagus: 'Asparagus',
+                sc_beets: 'Beets',
+                sc_barley: 'Barley',
+                sc_tomatoes: 'Tomatoes',
+                sc_wheat: 'Wheat',
+                sc_bell_peppers: 'Bell Peppers',
+                sc_beans: 'Beans',
+                pest_title: 'Pesticide & Treatment Guide',
+                pest_subtitle: 'Reference table for dosage, safety gear, and pre-harvest waiting periods.',
+                pest_filter_all: 'All',
+                pest_filter_organic: 'Organic',
+                pest_filter_chemical: 'Chemical',
+                th_product: 'Product / Active',
+                th_type: 'Type',
+                th_targets: 'Target Pests / Diseases',
+                th_dosage: 'Dosage',
+                th_waiting: 'Waiting Period',
+                th_safety: 'Safety Precautions',
+                type_Organic: 'Organic',
+                type_Chemical: 'Chemical',
+                admin_title: 'Admin Console',
+                admin_subtitle: 'Manage community submissions, registered farmers, and dataset metrics.',
+                admin_badge: 'Simulated Admin View',
+                admin_stat_growers: 'Registered Growers',
+                admin_stat_growers_sub: '+12% this month',
+                admin_stat_pending: 'Pending Leaf Submissions',
+                admin_stat_pending_sub: 'Awaiting agronomist review',
+                admin_stat_entries: 'Dataset Entries',
+                admin_stat_entries_sub: 'Verified Crop Catalog',
+                admin_table_title: 'Recent Community Submissions',
+                admin_th_user: 'User',
+                admin_th_crop: 'Crop',
+                admin_th_issue: 'Reported Issue',
+                admin_th_status: 'Status',
+                admin_th_action: 'Action',
+                status_verified: 'Verified',
+                status_pending: 'Pending',
+                action_review: 'Review',
+                action_verify: 'Verify',
+                modal_symptoms: 'Symptoms',
+                modal_causes: 'Causes',
+                modal_organic: 'Organic Treatment',
+                modal_chemical: 'Chemical Treatment',
+                modal_prevention: 'Prevention Tips',
+                modal_save_guide: 'Save Guide',
+                modal_saved: 'Saved',
+                auth_title_login: 'Sign In to AgroCare',
+                auth_title_register: 'Create AgroCare Account',
+                auth_role_label: 'Select Role',
+                role_farmer: 'Farmer',
+                role_agronomist: 'Agronomist / Expert',
+                role_agronomist_short: 'Expert',
+                role_admin: 'Admin',
+                auth_name_label: 'Full Name',
+                auth_name_placeholder: 'e.g. Aarav Sharma',
+                auth_email_label: 'Email Address',
+                auth_email_placeholder: 'farmer@example.com',
+                auth_password_label: 'Password',
+                auth_toggle_no_acc: "Don't have an account?",
+                auth_toggle_have_acc: 'Already have an account?',
+                footer_tagline: 'Smart Agricultural Assistant',
+                footer_note: 'Built for sustainable farming communities.',
+                toast_log_cleared: 'Activity log cleared.',
+                toast_removed_guide: 'Removed from saved guides.',
+                toast_saved_guide: 'Guide saved to your dashboard!',
+                toast_diag_done: 'Analysis complete: {name} detected.',
+                toast_soil_updated: 'Soil recommendations updated!',
+                toast_welcome: 'Welcome, {name} ({role})!',
+                toast_logout: 'Logged out successfully.',
+                toast_admin_denied: 'Admin access required. Please login as Admin.',
+                toast_admin_approved: 'Submission approved!',
+                toast_admin_verified: 'Marked as verified in demo.',
+                toast_admin_opened: 'Submission details opened.',
+                toast_lang_changed: 'Language switched to English',
+                time_just_now: 'Just now',
+                time_today: 'Today, 09:42 AM',
+                time_yesterday: 'Yesterday',
+                time_2days: '2 days ago',
+                act_default_1: 'Analyzed Tomato leaf photo — Detected Early Blight (91%)',
+                act_default_2: 'Logged soil test: pH 6.5, N:45, P:35, K:50 (Score 84/100)',
+                act_default_3: 'Reviewed Organic Copper Hydroxide dosage guide',
+                act_diag_tpl: 'Diagnosed {crop} leaf — {name} ({conf}%)',
+                act_soil_tpl: 'Soil test analyzed — Score {score}/100 (pH {ph})'
+            },
+            kn: {
+                page_title: 'AgroCare | ಸ್ಮಾರ್ಟ್ ಕೃಷಿ ಸಹಾಯಕ',
+                label_language: 'ಭಾಷೆ',
+                nav_home: 'ಮುಖಪುಟ',
+                nav_dashboard: 'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್',
+                nav_diseases: 'ರೋಗಗಳು',
+                nav_diagnose: 'ರೋಗ ಪತ್ತೆ',
+                nav_soil: 'ಮಣ್ಣು',
+                nav_pesticides: 'ಕೀಟನಾಶಕಗಳು',
+                nav_admin: 'ನಿರ್ವಹಣೆ',
+                mob_nav_diseases: 'ಬೆಳೆ ರೋಗಗಳ ಗ್ರಂಥಾಲಯ',
+                mob_nav_diagnose: 'ಎಲೆ ರೋಗ ಪತ್ತೆ',
+                mob_nav_soil: 'ಮಣ್ಣಿನ ಆರೋಗ್ಯ',
+                mob_nav_pesticides: 'ಕೀಟನಾಶಕ ಮಾರ್ಗದರ್ಶಿ',
+                mob_nav_admin: 'ನಿರ್ವಹಣಾ ಫಲಕ',
+                btn_login: 'ಲಾಗಿನ್',
+                btn_register: 'ನೋಂದಣಿ',
+                btn_logout: 'ಲಾಗ್‌ಔಟ್',
+                hero_badge: 'ನಿಖರ ಕೃಷಿ ಸಾಧನ',
+                hero_title: 'ಆರೋಗ್ಯಕರ ಬೆಳೆಗಳು, <br class="hidden sm:block"><span class="text-agro-300">AgroCare</span> ನೊಂದಿಗೆ ಸ್ಮಾರ್ಟ್ ಕೃಷಿ',
+                hero_subtitle: 'ನಿಮ್ಮ ಬೆಳೆಯನ್ನು ರಕ್ಷಿಸಲು ವಿನ್ಯಾಸಗೊಳಿಸಲಾದ ಸ್ಮಾರ್ಟ್ ಕೃಷಿ ಸಹಾಯಕ. ಸಸ್ಯ ರೋಗಗಳನ್ನು ಪತ್ತೆಹಚ್ಚಿ, ಮಣ್ಣಿನ ಆರೋಗ್ಯವನ್ನು ವಿಶ್ಲೇಷಿಸಿ ಮತ್ತು ಸುರಕ್ಷಿತ ಚಿಕಿತ್ಸಾ ಮಾರ್ಗದರ್ಶಿಗಳನ್ನು ಒಂದೇ ಸ್ಥಳದಲ್ಲಿ ಪಡೆಯಿರಿ.',
+                hero_btn_diagnose: 'ಎಲೆಯನ್ನು ಪರೀಕ್ಷಿಸಿ',
+                hero_btn_soil: 'ಮಣ್ಣಿನ ಆರೋಗ್ಯ ವಿಶ್ಲೇಷಿಸಿ',
+                hero_btn_library: 'ರೋಗಗಳ ಗ್ರಂಥಾಲಯ ನೋಡಿ',
+                features_title: 'ಸಂಪೂರ್ಣ ಕೃಷಿ ಪರಿಕರಗಳು',
+                features_subtitle: 'ಸುಸ್ಥಿರ ಕೃಷಿ ಪದ್ಧತಿಗಳನ್ನು ನಿರ್ಮಿಸುತ್ತಿರುವ ರೈತರು, ಕೃಷಿ ತಜ್ಞರು ಮತ್ತು ಬೆಳೆಗಾರರಿಗಾಗಿ ವಿನ್ಯಾಸಗೊಳಿಸಲಾಗಿದೆ.',
+                feat1_title: 'ರೋಗ ಪತ್ತೆ',
+                feat1_desc: 'ತಕ್ಷಣದ ರೋಗ ಪತ್ತೆ, ವಿಶ್ವಾಸಾರ್ಹತೆ ಸ್ಕೋರ್ ಮತ್ತು ಪರಿಹಾರ ಕ್ರಮಗಳಿಗಾಗಿ ಎಲೆಯ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.',
+                feat2_title: 'ಮಣ್ಣಿನ ಆರೋಗ್ಯ ವಿಶ್ಲೇಷಕ',
+                feat2_desc: 'ಸೂಕ್ತ ಗೊಬ್ಬರ ಸಲಹೆ ಮತ್ತು ಬೆಳೆ ಆಯ್ಕೆಗಾಗಿ pH, NPK, ತೇವಾಂಶ ಮತ್ತು ತಾಪಮಾನವನ್ನು ನಮೂದಿಸಿ.',
+                feat3_title: 'ಕೀಟನಾಶಕ ಮಾರ್ಗದರ್ಶಿ',
+                feat3_desc: 'ಪ್ರಮಾಣ, ಸುರಕ್ಷತಾ ಕ್ರಮಗಳು ಮತ್ತು ಕಾಯುವ ಅವಧಿಯೊಂದಿಗೆ ಸಾವಯವ ಮತ್ತು ರಾಸಾಯನಿಕ ಚಿಕಿತ್ಸೆಗಳನ್ನು ಹೋಲಿಸಿ.',
+                feat4_title: 'ಸಮುದಾಯ ಗ್ರಂಥಾಲಯ',
+                feat4_desc: 'ತಡೆಗಟ್ಟುವಿಕೆ ಸಲಹೆಗಳೊಂದಿಗೆ ಸಾಮಾನ್ಯ ಬೆಳೆ ರೋಗಗಳು, ಬೂಷ್ಟು ಮತ್ತು ಎಲೆ ಚುಕ್ಕೆಗಳ ಹುಡುಕಬಹುದಾದ ಮಾಹಿತಿ.',
+                dash_title: 'ಕೃಷಿ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್',
+                dash_subtitle: 'ನಿಮ್ಮ ಸ್ಕ್ಯಾನ್‌ಗಳು, ಮಣ್ಣಿನ ಸ್ಥಿತಿ ಮತ್ತು ಉಳಿಸಿದ ಕೃಷಿ ಮಾರ್ಗದರ್ಶಿಗಳ ನೈಜ-ಸಮಯದ ಅವಲೋಕನ.',
+                dash_btn_scan: 'ಹೊಸ ಸ್ಕ್ಯಾನ್',
+                dash_btn_soil: 'ಮಣ್ಣಿನ ಪರೀಕ್ಷೆ ಸೇರಿಸಿ',
+                stat_total_scans: 'ಒಟ್ಟು ಸ್ಕ್ಯಾನ್‌ಗಳು',
+                stat_active_alerts: 'ಸಕ್ರಿಯ ಎಚ್ಚರಿಕೆಗಳು',
+                stat_soil_score: 'ಮಣ್ಣಿನ ಆರೋಗ್ಯ ಸ್ಕೋರ್',
+                stat_saved_guides: 'ಉಳಿಸಿದ ಮಾರ್ಗದರ್ಶಿಗಳು',
+                dash_activity_title: 'ಇತ್ತೀಚಿನ ಚಟುವಟಿಕೆಗಳು',
+                dash_clear_log: 'ಅಳಿಸಿ',
+                dash_no_activity: 'ಯಾವುದೇ ಇತ್ತೀಚಿನ ಚಟುವಟಿಕೆ ದಾಖಲಾಗಿಲ್ಲ.',
+                dash_quick_title: 'ತ್ವರಿತ ಕ್ರಮಗಳು',
+                qa1_title: 'ಎಲೆಯ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ',
+                qa1_desc: 'ರೋಗ ಪತ್ತೆ ವಿಶ್ಲೇಷಣೆ ನಡೆಸಿ',
+                qa2_title: 'NPK ಸಮತೋಲನ ಲೆಕ್ಕಾಚಾರ',
+                qa2_desc: 'ಗೊಬ್ಬರ ಶಿಫಾರಸುಗಳನ್ನು ಪಡೆಯಿರಿ',
+                qa3_title: 'ಕೀಟನಾಶಕ ಪ್ರಮಾಣ ಪರಿಶೀಲಿಸಿ',
+                qa3_desc: 'ಸುರಕ್ಷಿತ ಸಾವಯವ ಮತ್ತು ರಾಸಾಯನಿಕ ಆಯ್ಕೆಗಳು',
+                dis_title: 'ಬೆಳೆ ರೋಗಗಳ ಗ್ರಂಥಾಲಯ',
+                dis_subtitle: 'ದೃಢೀಕೃತ ಲಕ್ಷಣಗಳು, ಸಾವಯವ/ರಾಸಾಯನಿಕ ಪರಿಹಾರಗಳು ಮತ್ತು ತಡೆಗಟ್ಟುವ ತಂತ್ರಗಳನ್ನು ನೋಡಿ.',
+                dis_search_placeholder: 'ರೋಗ, ಬೆಳೆ ಅಥವಾ ಲಕ್ಷಣವನ್ನು ಹುಡುಕಿ...',
+                filter_all_crops: 'ಎಲ್ಲಾ ಬೆಳೆಗಳು',
+                filter_all_sev: 'ಎಲ್ಲಾ ತೀವ್ರತೆಗಳು',
+                sev_High: 'ಹೆಚ್ಚು',
+                sev_Moderate: 'ಮಧ್ಯಮ',
+                sev_Low: 'ಕಡಿಮೆ',
+                sev_opt_High: 'ಹೆಚ್ಚಿನ ತೀವ್ರತೆ',
+                sev_opt_Moderate: 'ಮಧ್ಯಮ ತೀವ್ರತೆ',
+                sev_opt_Low: 'ಕಡಿಮೆ ತೀವ್ರತೆ',
+                sev_suffix: 'ತೀವ್ರತೆ',
+                crop_Tomato: 'ಟೊಮೇಟೊ',
+                crop_Potato: 'ಆಲೂಗಡ್ಡೆ',
+                crop_Wheat: 'ಗೋಧಿ',
+                crop_Pepper: 'ಮೆಣಸಿನಕಾಯಿ',
+                crop_Pepper_full: 'ದೊಡ್ಡ ಮೆಣಸಿನಕಾಯಿ',
+                crop_Grape: 'ದ್ರಾಕ್ಷಿ',
+                dis_no_match: 'ಹೊಂದಾಣಿಕೆಯಾಗುವ ಯಾವುದೇ ಬೆಳೆ ರೋಗಗಳು ಕಂಡುಬಂದಿಲ್ಲ.',
+                dis_view_guide: 'ಮಾರ್ಗದರ್ಶಿ ನೋಡಿ',
+                diag_title: 'ಎಲೆ ರೋಗ ಪತ್ತೆ',
+                diag_subtitle: 'ತಕ್ಷಣದ ರೋಗ ಪತ್ತೆ ವಿಶ್ಲೇಷಣೆಗಾಗಿ ಪೀಡಿತ ಬೆಳೆಯ ಎಲೆಯ ಸ್ಪಷ್ಟ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.',
+                diag_step1: '1. ಬೆಳೆಯ ಪ್ರಕಾರವನ್ನು ಆಯ್ಕೆಮಾಡಿ',
+                diag_step2: '2. ಎಲೆಯ ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ',
+                diag_drop_text: 'ಎಲೆಯ ಚಿತ್ರವನ್ನು ಇಲ್ಲಿ ಎಳೆದು ಬಿಡಿ',
+                diag_drop_sub: 'ಅಥವಾ ಬ್ರೌಸ್ ಮಾಡಲು ಕ್ಲಿಕ್ ಮಾಡಿ (JPG, PNG, WEBP)',
+                diag_remove_img: 'ಚಿತ್ರವನ್ನು ತೆಗೆದುಹಾಕಿ',
+                diag_btn_run: 'ರೋಗ ಪತ್ತೆ ವಿಶ್ಲೇಷಣೆ ನಡೆಸಿ',
+                diag_demo_note: 'ಡೆಮೊ ಮೋಡ್: ಆಯ್ಕೆಮಾಡಿದ ಬೆಳೆಗೆ ಹೊಂದಿಕೆಯಾಗುವ ಸಿಮ್ಯುಲೇಟೆಡ್ ವಿಶ್ಲೇಷಣೆ.',
+                diag_empty_title: 'ಇನ್ನೂ ಯಾವುದೇ ವಿಶ್ಲೇಷಣೆ ನಡೆಸಿಲ್ಲ',
+                diag_empty_sub: 'ಫಲಿತಾಂಶಗಳನ್ನು ನೋಡಲು ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ ಮತ್ತು ವಿಶ್ಲೇಷಣೆ ಬಟನ್ ಕ್ಲಿಕ್ ಮಾಡಿ.',
+                diag_loading_title: 'ಎಲೆಯ ಮಾದರಿ ಮತ್ತು ಬಣ್ಣ ಬದಲಾವಣೆಯನ್ನು ವಿಶ್ಲೇಷಿಸಲಾಗುತ್ತಿದೆ...',
+                diag_loading_sub: 'AgroCare ರೋಗಗಳ ಡೇಟಾಸೆಟ್‌ನೊಂದಿಗೆ ಹೋಲಿಸಲಾಗುತ್ತಿದೆ',
+                diag_detected_label: 'ಪತ್ತೆಯಾದ ಸಮಸ್ಯೆ',
+                diag_confidence_label: 'ವಿಶ್ವಾಸಾರ್ಹತೆ',
+                diag_organic_label: 'ಸಾವಯವ ಕ್ರಮ ಯೋಜನೆ',
+                diag_prevention_label: 'ತಡೆಗಟ್ಟುವ ಸಲಹೆ',
+                diag_btn_guide: 'ಸಂಪೂರ್ಣ ಮಾರ್ಗದರ್ಶಿ ನೋಡಿ',
+                diag_btn_pesticides: 'ಕೀಟನಾಶಕ ಮಾರ್ಗದರ್ಶಿ',
+                label_crop: 'ಬೆಳೆ',
+                soil_title: 'ಮಣ್ಣಿನ ಆರೋಗ್ಯ ವಿಶ್ಲೇಷಕ',
+                soil_subtitle: 'ತಕ್ಷಣದ ಮಣ್ಣು ಸುಧಾರಣೆ ಸಲಹೆ ಮತ್ತು ಸೂಕ್ತ ಬೆಳೆ ಆಯ್ಕೆಗಾಗಿ ನಿಮ್ಮ ಹೊಲದ ಮಣ್ಣಿನ ಪರೀಕ್ಷಾ ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ.',
+                soil_ph_label: 'ಮಣ್ಣಿನ pH ಮಟ್ಟ (0 - 14)',
+                soil_n_label: 'ಸಾರಜನಕ (N)',
+                soil_p_label: 'ರಂಜಕ (P)',
+                soil_k_label: 'ಪೊಟ್ಯಾಸಿಯಮ್ (K)',
+                soil_moisture_label: 'ತೇವಾಂಶ (%)',
+                soil_temp_label: 'ತಾಪಮಾನ (°C)',
+                soil_btn_generate: 'ಶಿಫಾರಸುಗಳನ್ನು ಪಡೆಯಿರಿ',
+                soil_report_title: 'ಮಣ್ಣಿನ ವಿಶ್ಲೇಷಣಾ ವರದಿ',
+                soil_report_sub: 'ಮರುಲೆಕ್ಕಾಚಾರ ಮಾಡಲು ಸ್ಲೈಡರ್‌ಗಳನ್ನು ಹೊಂದಿಸಿ ಮತ್ತು ಸಲ್ಲಿಸಿ.',
+                soil_score_label: 'ಆರೋಗ್ಯ ಸ್ಕೋರ್',
+                soil_amend_title: 'ಸೂಕ್ತ ಮಣ್ಣು ಸುಧಾರಣೆಗಳು',
+                soil_crops_title: 'ಸೂಕ್ತ ಬೆಳೆ ಶಿಫಾರಸುಗಳು',
+                soil_amend_acidic: 'ಮಣ್ಣು ಆಮ್ಲೀಯವಾಗಿದೆ (pH {ph}). pH ಹೆಚ್ಚಿಸಲು ಕೃಷಿ ಸುಣ್ಣ (200–400 ಕೆಜಿ/ಎಕರೆ) ಬಳಸಿ.',
+                soil_amend_alkaline: 'ಮಣ್ಣು ಕ್ಷಾರೀಯವಾಗಿದೆ (pH {ph}). ಧಾತುರೂಪದ ಗಂಧಕ ಅಥವಾ ಸಾವಯವ ಗೊಬ್ಬರವನ್ನು ಸೇರಿಸಿ.',
+                soil_amend_ideal: 'ಹೆಚ್ಚಿನ ಬೆಳೆಗಳಿಗೆ pH ಮಟ್ಟ ({ph}) ಆದರ್ಶಪ್ರಾಯವಾಗಿದೆ.',
+                soil_amend_low_n: 'ಕಡಿಮೆ ಸಾರಜನಕ: ಚೆನ್ನಾಗಿ ಕೊಳೆತ ಕೊಟ್ಟಿಗೆ ಗೊಬ್ಬರ ಅಥವಾ ಯೂರಿಯಾ ಸೇರಿಸಿ.',
+                soil_amend_low_p: 'ಕಡಿಮೆ ರಂಜಕ: ಬೇರಿನ ಬಲವನ್ನು ಹೆಚ್ಚಿಸಲು ಬೋನ್ ಮೀಲ್ ಅಥವಾ ರಾಕ್ ಫಾಸ್ಫೇಟ್ ಬಳಸಿ.',
+                soil_amend_low_k: 'ಕಡಿಮೆ ಪೊಟ್ಯಾಸಿಯಮ್: ರೋಗ ನಿರೋಧಕ ಶಕ್ತಿಗಾಗಿ ಮರದ ಬೂದಿ ಅಥವಾ ಪೊಟ್ಯಾಶ್ ಬಳಸಿ.',
+                soil_amend_low_m: 'ಕಡಿಮೆ ತೇವಾಂಶ: ನೀರಾವರಿ ಪ್ರಮಾಣ ಹೆಚ್ಚಿಸಿ ಮತ್ತು ಸಾವಯವ ಹುಲ್ಲು ಹೊದಿಕೆ ಹಾಕಿ.',
+                soil_amend_high_m: 'ಹೆಚ್ಚು ತೇವಾಂಶ: ಬೇರು ಕೊಳೆಯುವುದನ್ನು ತಡೆಯಲು ನೀರು ಬಸಿದು ಹೋಗುವ ವ್ಯವಸ್ಥೆ ಸುಧಾರಿಸಿ.',
+                sc_potatoes: 'ಆಲೂಗಡ್ಡೆ',
+                sc_blueberries: 'ಬ್ಲೂಬೆರಿ',
+                sc_sweet_potatoes: 'ಗೆಣಸು',
+                sc_asparagus: 'ಆಸ್ಪ್ಯಾರಗಸ್',
+                sc_beets: 'ಬೀಟ್‌ರೂಟ್',
+                sc_barley: 'ಬಾರ್ಲಿ',
+                sc_tomatoes: 'ಟೊಮೇಟೊ',
+                sc_wheat: 'ಗೋಧಿ',
+                sc_bell_peppers: 'ದೊಡ್ಡ ಮೆಣಸಿನಕಾಯಿ',
+                sc_beans: 'ಬೀನ್ಸ್',
+                pest_title: 'ಕೀಟನಾಶಕ ಮತ್ತು ಚಿಕಿತ್ಸಾ ಮಾರ್ಗದರ್ಶಿ',
+                pest_subtitle: 'ಪ್ರಮಾಣ, ಸುರಕ್ಷತಾ ಸಾಧನಗಳು ಮತ್ತು ಕೊಯ್ಲಿಗೆ ಮುನ್ನ ಕಾಯುವ ಅವಧಿಯ ಮಾಹಿತಿ ಕೋಷ್ಟಕ.',
+                pest_filter_all: 'ಎಲ್ಲಾ',
+                pest_filter_organic: 'ಸಾವಯವ',
+                pest_filter_chemical: 'ರಾಸಾಯನಿಕ',
+                th_product: 'ಉತ್ಪನ್ನ / ಸಕ್ರಿಯ ಘಟಕ',
+                th_type: 'ಪ್ರಕಾರ',
+                th_targets: 'ಗುರಿ ಕೀಟಗಳು / ರೋಗಗಳು',
+                th_dosage: 'ಪ್ರಮಾಣ',
+                th_waiting: 'ಕಾಯುವ ಅವಧಿ',
+                th_safety: 'ಸುರಕ್ಷತಾ ಮುನ್ನೆಚ್ಚರಿಕೆಗಳು',
+                type_Organic: 'ಸಾವಯವ',
+                type_Chemical: 'ರಾಸಾಯನಿಕ',
+                admin_title: 'ನಿರ್ವಹಣಾ ಫಲಕ',
+                admin_subtitle: 'ಸಮುದಾಯ ಸಲ್ಲಿಕೆಗಳು, ನೋಂದಾಯಿತ ರೈತರು ಮತ್ತು ಡೇಟಾಸೆಟ್ ವಿವರಗಳನ್ನು ನಿರ್ವಹಿಸಿ.',
+                admin_badge: 'ಸಿಮ್ಯುಲೇಟೆಡ್ ಅಡ್ಮಿನ್ ವೀಕ್ಷಣೆ',
+                admin_stat_growers: 'ನೋಂದಾಯಿತ ಬೆಳೆಗಾರರು',
+                admin_stat_growers_sub: 'ಈ ತಿಂಗಳು +12%',
+                admin_stat_pending: 'ಬಾಕಿ ಇರುವ ಎಲೆ ಸಲ್ಲಿಕೆಗಳು',
+                admin_stat_pending_sub: 'ಕೃಷಿ ತಜ್ಞರ ಪರಿಶೀಲನೆಗಾಗಿ ಕಾಯುತ್ತಿದೆ',
+                admin_stat_entries: 'ಡೇಟಾಸೆಟ್ ನಮೂದುಗಳು',
+                admin_stat_entries_sub: 'ದೃಢೀಕೃತ ಬೆಳೆ ಕ್ಯಾಟಲಾಗ್',
+                admin_table_title: 'ಇತ್ತೀಚಿನ ಸಮುದಾಯ ಸಲ್ಲಿಕೆಗಳು',
+                admin_th_user: 'ಬಳಕೆದಾರ',
+                admin_th_crop: 'ಬೆಳೆ',
+                admin_th_issue: 'ವರದಿ ಮಾಡಿದ ಸಮಸ್ಯೆ',
+                admin_th_status: 'ಸ್ಥಿತಿ',
+                admin_th_action: 'ಕ್ರಮ',
+                status_verified: 'ದೃಢೀಕರಿಸಲಾಗಿದೆ',
+                status_pending: 'ಬಾಕಿ ಇದೆ',
+                action_review: 'ಪರಿಶೀಲಿಸಿ',
+                action_verify: 'ದೃಢೀಕರಿಸಿ',
+                modal_symptoms: 'ಲಕ್ಷಣಗಳು',
+                modal_causes: 'ಕಾರಣಗಳು',
+                modal_organic: 'ಸಾವಯವ ಚಿಕಿತ್ಸೆ',
+                modal_chemical: 'ರಾಸಾಯನಿಕ ಚಿಕಿತ್ಸೆ',
+                modal_prevention: 'ತಡೆಗಟ್ಟುವ ಸಲಹೆಗಳು',
+                modal_save_guide: 'ಮಾರ್ಗದರ್ಶಿ ಉಳಿಸಿ',
+                modal_saved: 'ಉಳಿಸಲಾಗಿದೆ',
+                auth_title_login: 'AgroCare ಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ',
+                auth_title_register: 'AgroCare ಖಾತೆ ರಚಿಸಿ',
+                auth_role_label: 'ಪಾತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ',
+                role_farmer: 'ರೈತ',
+                role_agronomist: 'ಕೃಷಿ ತಜ್ಞ',
+                role_agronomist_short: 'ತಜ್ಞ',
+                role_admin: 'ನಿರ್ವಾಹಕ',
+                auth_name_label: 'ಪೂರ್ಣ ಹೆಸರು',
+                auth_name_placeholder: 'ಉದಾ. ಆರವ್ ಶರ್ಮಾ',
+                auth_email_label: 'ಇಮೇಲ್ ವಿಳಾಸ',
+                auth_email_placeholder: 'farmer@example.com',
+                auth_password_label: 'ಪಾಸ್‌ವರ್ಡ್',
+                auth_toggle_no_acc: 'ಖಾತೆ ಇಲ್ಲವೇ?',
+                auth_toggle_have_acc: 'ಈಗಾಗಲೇ ಖಾತೆ ಇದೆಯೇ?',
+                footer_tagline: 'ಸ್ಮಾರ್ಟ್ ಕೃಷಿ ಸಹಾಯಕ',
+                footer_note: 'ಸುಸ್ಥಿರ ಕೃಷಿ ಸಮುದಾಯಗಳಿಗಾಗಿ ನಿರ್ಮಿಸಲಾಗಿದೆ.',
+                toast_log_cleared: 'ಚಟುವಟಿಕೆ ದಾಖಲೆಯನ್ನು ಅಳಿಸಲಾಗಿದೆ.',
+                toast_removed_guide: 'ಉಳಿಸಿದ ಮಾರ್ಗದರ್ಶಿಗಳಿಂದ ತೆಗೆದುಹಾಕಲಾಗಿದೆ.',
+                toast_saved_guide: 'ಮಾರ್ಗದರ್ಶಿಯನ್ನು ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ!',
+                toast_diag_done: 'ವಿಶ್ಲೇಷಣೆ ಪೂರ್ಣಗೊಂಡಿದೆ: {name} ಪತ್ತೆಯಾಗಿದೆ.',
+                toast_soil_updated: 'ಮಣ್ಣಿನ ಶಿಫಾರಸುಗಳನ್ನು ನವೀಕರಿಸಲಾಗಿದೆ!',
+                toast_welcome: 'ಸ್ವಾಗತ, {name} ({role})!',
+                toast_logout: 'ಯಶಸ್ವಿಯಾಗಿ ಲಾಗ್‌ಔಟ್ ಆಗಿದ್ದೀರಿ.',
+                toast_admin_denied: 'ನಿರ್ವಾಹಕರ ಪ್ರವೇಶ ಅಗತ್ಯವಿದೆ. ದಯವಿಟ್ಟು ಅಡ್ಮಿನ್ ಆಗಿ ಲಾಗಿನ್ ಮಾಡಿ.',
+                toast_admin_approved: 'ಸಲ್ಲಿಕೆಯನ್ನು ಅನುಮೋದಿಸಲಾಗಿದೆ!',
+                toast_admin_verified: 'ಡೆಮೊದಲ್ಲಿ ದೃಢೀಕರಿಸಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ.',
+                toast_admin_opened: 'ಸಲ್ಲಿಕೆ ವಿವರಗಳನ್ನು ತೆರೆಯಲಾಗಿದೆ.',
+                toast_lang_changed: 'ಭಾಷೆಯನ್ನು ಕನ್ನಡಕ್ಕೆ ಬದಲಾಯಿಸಲಾಗಿದೆ',
+                time_just_now: 'ಈಗಷ್ಟೇ',
+                time_today: 'ಇಂದು, 09:42 AM',
+                time_yesterday: 'ನಿನ್ನೆ',
+                time_2days: '2 ದಿನಗಳ ಹಿಂದೆ',
+                act_default_1: 'ಟೊಮೇಟೊ ಎಲೆ ಫೋಟೋ ವಿಶ್ಲೇಷಿಸಲಾಗಿದೆ — ಅರ್ಲಿ ಬ್ಲೈಟ್ ಪತ್ತೆ (91%)',
+                act_default_2: 'ಮಣ್ಣಿನ ಪರೀಕ್ಷೆ ದಾಖಲು: pH 6.5, N:45, P:35, K:50 (ಸ್ಕೋರ್ 84/100)',
+                act_default_3: 'ಸಾವಯವ ಕಾಪರ್ ಹೈಡ್ರಾಕ್ಸೈಡ್ ಪ್ರಮಾಣ ಮಾರ್ಗದರ್ಶಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ',
+                act_diag_tpl: '{crop} ಎಲೆ ವಿಶ್ಲೇಷಣೆ — {name} ({conf}%)',
+                act_soil_tpl: 'ಮಣ್ಣಿನ ಪರೀಕ್ಷೆ ವಿಶ್ಲೇಷಣೆ — ಸ್ಕೋರ್ {score}/100 (pH {ph})'
+            },
+            hi: {
+                page_title: 'AgroCare | स्मार्ट कृषि सहायक',
+                label_language: 'भाषा',
+                nav_home: 'होम',
+                nav_dashboard: 'डैशबोर्ड',
+                nav_diseases: 'रोग',
+                nav_diagnose: 'जांच',
+                nav_soil: 'मिट्टी',
+                nav_pesticides: 'कीटनाशक',
+                nav_admin: 'एडमिन',
+                mob_nav_diseases: 'फसल रोग पुस्तकालय',
+                mob_nav_diagnose: 'पत्ती की जांच करें',
+                mob_nav_soil: 'मिट्टी स्वास्थ्य',
+                mob_nav_pesticides: 'कीटनाशक गाइड',
+                mob_nav_admin: 'एडमिन पैनल',
+                btn_login: 'लॉगिन',
+                btn_register: 'रजिस्टर',
+                btn_logout: 'लॉगआउट',
+                hero_badge: 'सटीक कृषि टूलकिट',
+                hero_title: 'स्वस्थ फसलें, <br class="hidden sm:block"><span class="text-agro-300">AgroCare</span> के साथ स्मार्ट खेती',
+                hero_subtitle: 'आपकी फसल की सुरक्षा के लिए डिज़ाइन किया गया स्मार्ट कृषि टूलकिट। पौधों के रोगों का पता लगाएं, मिट्टी की जांच करें और सुरक्षित उपचार गाइड एक ही स्थान पर प्राप्त करें।',
+                hero_btn_diagnose: 'पत्ती की जांच करें',
+                hero_btn_soil: 'मिट्टी की जांच करें',
+                hero_btn_library: 'रोग पुस्तकालय देखें',
+                features_title: 'संपूर्ण कृषि टूलकिट',
+                features_subtitle: 'टिकाऊ खेती पद्धतियों का निर्माण करने वाले छोटे किसानों, कृषि विशेषज्ञों और उत्पादकों के लिए डिज़ाइन किया गया।',
+                feat1_title: 'रोग की पहचान',
+                feat1_desc: 'तुरंत जांच, विश्वास स्कोर और उपचार के चरणों के लिए पत्ती की फोटो अपलोड करें।',
+                feat2_title: 'मिट्टी स्वास्थ्य विश्लेषक',
+                feat2_desc: 'उर्वरक सुधार और फसल सुझावों के लिए pH, NPK, नमी और तापमान दर्ज करें।',
+                feat3_title: 'कीटनाशक गाइड',
+                feat3_desc: 'खुराक मानकों, सुरक्षा सावधानियों और प्रतीक्षा अवधि के साथ जैविक और रासायनिक उपचारों की तुलना करें।',
+                feat4_title: 'सामुदायिक पुस्तकालय',
+                feat4_desc: 'रोकथाम के सुझावों के साथ सामान्य फसल रोगों और धब्बों की खोजने योग्य सूची।',
+                dash_title: 'फार्म डैशबोर्ड',
+                dash_subtitle: 'आपके स्कैन, मिट्टी की स्थिति और सहेजी गई कृषि गाइडों का रीयल-टाइम विवरण।',
+                dash_btn_scan: 'नया स्कैन',
+                dash_btn_soil: 'मिट्टी परीक्षण जोड़ें',
+                stat_total_scans: 'कुल स्कैन',
+                stat_active_alerts: 'सक्रिय अलर्ट',
+                stat_soil_score: 'मिट्टी स्वास्थ्य स्कोर',
+                stat_saved_guides: 'सहेजी गई गाइड',
+                dash_activity_title: 'हाल की गतिविधियां',
+                dash_clear_log: 'साफ़ करें',
+                dash_no_activity: 'कोई हालिया गतिविधि दर्ज नहीं है।',
+                dash_quick_title: 'त्वरित कार्रवाई',
+                qa1_title: 'पत्ती की फोटो अपलोड करें',
+                qa1_desc: 'रोग जांच विश्लेषण चलाएं',
+                qa2_title: 'NPK संतुलन की गणना करें',
+                qa2_desc: 'उर्वरक सिफारिशें प्राप्त करें',
+                qa3_title: 'कीटनाशक खुराक जांचें',
+                qa3_desc: 'सुरक्षित जैविक और रासायनिक विकल्प',
+                dis_title: 'फसल रोग पुस्तकालय',
+                dis_subtitle: 'सत्यापित लक्षण, जैविक/रासायनिक उपचार और रोकथाम की रणनीतियाँ देखें।',
+                dis_search_placeholder: 'रोग, फसल या लक्षण खोजें...',
+                filter_all_crops: 'सभी फसलें',
+                filter_all_sev: 'सभी गंभीरताएं',
+                sev_High: 'उच्च',
+                sev_Moderate: 'मध्यम',
+                sev_Low: 'कम',
+                sev_opt_High: 'उच्च गंभीरता',
+                sev_opt_Moderate: 'मध्यम गंभीरता',
+                sev_opt_Low: 'कम गंभीरता',
+                sev_suffix: 'गंभीरता',
+                crop_Tomato: 'टमाटर',
+                crop_Potato: 'आलू',
+                crop_Wheat: 'गेहूँ',
+                crop_Pepper: 'मिर्च',
+                crop_Pepper_full: 'शिमला मिर्च',
+                crop_Grape: 'अंगूर',
+                dis_no_match: 'कोई मेल खाने वाला फसल रोग नहीं मिला।',
+                dis_view_guide: 'गाइड देखें',
+                diag_title: 'पत्ती रोग जांच',
+                diag_subtitle: 'तुरंत जांच विश्लेषण के लिए प्रभावित फसल की पत्ती की स्पष्ट फोटो अपलोड करें।',
+                diag_step1: '1. फसल का प्रकार चुनें',
+                diag_step2: '2. पत्ती की फोटो अपलोड करें',
+                diag_drop_text: 'पत्ती की फोटो यहाँ खींचें और छोड़ें',
+                diag_drop_sub: 'या ब्राउज़ करने के लिए क्लिक करें (JPG, PNG, WEBP)',
+                diag_remove_img: 'फोटो हटाएं',
+                diag_btn_run: 'जांच विश्लेषण चलाएं',
+                diag_demo_note: 'डेमो मोड: चुनी गई फसल के आधार पर सिम्युलेटेड विश्लेषण का उपयोग करता है।',
+                diag_empty_title: 'अभी तक कोई विश्लेषण नहीं चलाया गया',
+                diag_empty_sub: 'परिणाम देखने के लिए फोटो अपलोड करें और जांच बटन पर क्लिक करें।',
+                diag_loading_title: 'पत्ती के पैटर्न और रंग का विश्लेषण हो रहा है...',
+                diag_loading_sub: 'AgroCare रोग डेटासेट के साथ तुलना की जा रही है',
+                diag_detected_label: 'पहचानी गई समस्या',
+                diag_confidence_label: 'सटीकता',
+                diag_organic_label: 'जैविक कार्य योजना',
+                diag_prevention_label: 'रोकथाम सुझाव',
+                diag_btn_guide: 'पूरी गाइड देखें',
+                diag_btn_pesticides: 'कीटनाशक गाइड',
+                label_crop: 'फसल',
+                soil_title: 'मिट्टी स्वास्थ्य विश्लेषक',
+                soil_subtitle: 'तुरंत सुधार सलाह और आदर्श फसल सुझावों के लिए अपने खेत के मिट्टी परीक्षण मान दर्ज करें।',
+                soil_ph_label: 'मिट्टी का pH स्तर (0 - 14)',
+                soil_n_label: 'नाइट्रोजन (N)',
+                soil_p_label: 'फॉस्फोरस (P)',
+                soil_k_label: 'पोटैशियम (K)',
+                soil_moisture_label: 'नमी (%)',
+                soil_temp_label: 'तापमान (°C)',
+                soil_btn_generate: 'सिफारिशें प्राप्त करें',
+                soil_report_title: 'मिट्टी विश्लेषण रिपोर्ट',
+                soil_report_sub: 'पुनर्गणना के लिए स्लाइडर समायोजित करें और सबमिट करें।',
+                soil_score_label: 'स्वास्थ्य स्कोर',
+                soil_amend_title: 'अनुशंसित सुधार',
+                soil_crops_title: 'उपयुक्त फसल सुझाव',
+                soil_amend_acidic: 'मिट्टी अम्लीय है (pH {ph})। pH बढ़ाने के लिए कृषि चूना (200–400 किग्रा/एकड़) डालें।',
+                soil_amend_alkaline: 'मिट्टी क्षारीय है (pH {ph})। सल्फर या जैविक खाद मिलाएं।',
+                soil_amend_ideal: 'अधिकांश फसलों के लिए pH स्तर ({ph}) आदर्श है।',
+                soil_amend_low_n: 'कम नाइट्रोजन: सड़ी हुई गोबर की खाद या यूरिया डालें।',
+                soil_amend_low_p: 'कम फॉस्फोरस: जड़ों की मजबूती के लिए बोन मील या रॉक फॉस्फेट डालें।',
+                soil_amend_low_k: 'कम पोटैशियम: रोग प्रतिरोधक क्षमता के लिए लकड़ी की राख या पोटाश डालें।',
+                soil_amend_low_m: 'कम नमी: सिंचाई बढ़ाएं और जैविक पुआल की मल्चिंग करें।',
+                soil_amend_high_m: 'अधिक नमी: जड़ सड़न रोकने के लिए जल निकासी में सुधार करें।',
+                sc_potatoes: 'आलू',
+                sc_blueberries: 'ब्लूबेरी',
+                sc_sweet_potatoes: 'शकरकंद',
+                sc_asparagus: 'शतावरी',
+                sc_beets: 'चुकंदर',
+                sc_barley: 'जौ',
+                sc_tomatoes: 'टमाटर',
+                sc_wheat: 'गेहूँ',
+                sc_bell_peppers: 'शिमला मिर्च',
+                sc_beans: 'फलियां (बीन्स)',
+                pest_title: 'कीटनाशक और उपचार गाइड',
+                pest_subtitle: 'खुराक, सुरक्षा उपकरण और कटाई से पहले की प्रतीक्षा अवधि की संदर्भ तालिका।',
+                pest_filter_all: 'सभी',
+                pest_filter_organic: 'जैविक',
+                pest_filter_chemical: 'रासायनिक',
+                th_product: 'उत्पाद / सक्रिय तत्व',
+                th_type: 'प्रकार',
+                th_targets: 'लक्षित कीट / रोग',
+                th_dosage: 'खुराक',
+                th_waiting: 'प्रतीक्षा अवधि',
+                th_safety: 'सुरक्षा सावधानियां',
+                type_Organic: 'जैविक',
+                type_Chemical: 'रासायनिक',
+                admin_title: 'एडमिन कंसोल',
+                admin_subtitle: 'सामुदायिक प्रस्तुतियाँ, पंजीकृत किसान और डेटासेट मेट्रिक्स प्रबंधित करें।',
+                admin_badge: 'सिम्युलेटेड एडमिन दृश्य',
+                admin_stat_growers: 'पंजीकृत किसान',
+                admin_stat_growers_sub: 'इस महीने +12%',
+                admin_stat_pending: 'लंबित पत्ती प्रस्तुतियाँ',
+                admin_stat_pending_sub: 'कृषि विशेषज्ञ समीक्षा की प्रतीक्षा में',
+                admin_stat_entries: 'डेटासेट प्रविष्टियां',
+                admin_stat_entries_sub: 'सत्यापित फसल सूची',
+                admin_table_title: 'हाल की सामुदायिक प्रस्तुतियाँ',
+                admin_th_user: 'उपयोगकर्ता',
+                admin_th_crop: 'फसल',
+                admin_th_issue: 'रिपोर्ट की गई समस्या',
+                admin_th_status: 'स्थिति',
+                admin_th_action: 'कार्रवाई',
+                status_verified: 'सत्यापित',
+                status_pending: 'लंबित',
+                action_review: 'समीक्षा करें',
+                action_verify: 'सत्यापित करें',
+                modal_symptoms: 'लक्षण',
+                modal_causes: 'कारण',
+                modal_organic: 'जैविक उपचार',
+                modal_chemical: 'रासायनिक उपचार',
+                modal_prevention: 'रोकथाम के उपाय',
+                modal_save_guide: 'गाइड सहेजें',
+                modal_saved: 'सहेजा गया',
+                auth_title_login: 'AgroCare में साइन इन करें',
+                auth_title_register: 'AgroCare खाता बनाएं',
+                auth_role_label: 'भूमिका चुनें',
+                role_farmer: 'किसान',
+                role_agronomist: 'कृषि विशेषज्ञ',
+                role_agronomist_short: 'विशेषज्ञ',
+                role_admin: 'एडमिन',
+                auth_name_label: 'पूरा नाम',
+                auth_name_placeholder: 'उदा. आरव शर्मा',
+                auth_email_label: 'ईमेल पता',
+                auth_email_placeholder: 'farmer@example.com',
+                auth_password_label: 'पासवर्ड',
+                auth_toggle_no_acc: 'खाता नहीं है?',
+                auth_toggle_have_acc: 'क्या आपके पास पहले से खाता है?',
+                footer_tagline: 'स्मार्ट कृषि सहायक',
+                footer_note: 'टिकाऊ कृषि समुदायों के लिए निर्मित।',
+                toast_log_cleared: 'गतिविधि लॉग साफ़ कर दिया गया।',
+                toast_removed_guide: 'सहेजी गई गाइडों से हटाया गया।',
+                toast_saved_guide: 'गाइड आपके डैशबोर्ड में सहेजी गई!',
+                toast_diag_done: 'विश्लेषण पूर्ण: {name} की पहचान हुई।',
+                toast_soil_updated: 'मिट्टी की सिफारिशें अपडेट हो गईं!',
+                toast_welcome: 'स्वागत है, {name} ({role})!',
+                toast_logout: 'सफलतापूर्वक लॉगआउट हो गया।',
+                toast_admin_denied: 'एडमिन एक्सेस आवश्यक है। कृपया एडमिन के रूप में लॉगिन करें।',
+                toast_admin_approved: 'प्रस्तुति स्वीकृत!',
+                toast_admin_verified: 'डेमो में सत्यापित के रूप में चिह्नित किया गया।',
+                toast_admin_opened: 'प्रस्तुति विवरण खोला गया।',
+                toast_lang_changed: 'भाषा हिन्दी में बदल दी गई है',
+                time_just_now: 'अभी-अभी',
+                time_today: 'आज, 09:42 AM',
+                time_yesterday: 'कल',
+                time_2days: '2 दिन पहले',
+                act_default_1: 'टमाटर की पत्ती की जांच — अर्ली ब्लाइट पहचाना गया (91%)',
+                act_default_2: 'मिट्टी परीक्षण दर्ज: pH 6.5, N:45, P:35, K:50 (स्कोर 84/100)',
+                act_default_3: 'जैविक कॉपर हाइड्रॉक्साइड खुराक गाइड की समीक्षा की गई',
+                act_diag_tpl: '{crop} पत्ती की जांच — {name} ({conf}%)',
+                act_soil_tpl: 'मिट्टी परीक्षण विश्लेषण — स्कोर {score}/100 (pH {ph})'
+            }
+        };
+
+        // --- Mock Dataset: Crop Diseases (Localized) ---
+        const DISEASES = [
+            {
+                id: 'early-blight',
+                crop: 'Tomato',
+                severity: 'Moderate',
+                name: { en: 'Early Blight', kn: 'ಅರ್ಲಿ ಬ್ಲೈಟ್ (ಮುಂಗಾರು ಕೊಳೆ)', hi: 'अर्ली ब्लाइट (अगेती झुलसा)' },
+                symptoms: {
+                    en: 'Dark brown concentric rings ("target spots") on older lower leaves, accompanied by yellowing surrounding tissue and eventual leaf drop.',
+                    kn: 'ಹಳೆಯ ಕೆಳಗಿನ ಎಲೆಗಳ ಮೇಲೆ ಕಡು ಕಂದು ಬಣ್ಣದ ಉಂಗುರದಂತಹ ಚುಕ್ಕೆಗಳು, ಸುತ್ತಲೂ ಹಳದಿ ಬಣ್ಣಕ್ಕೆ ತಿರುಗುವುದು ಮತ್ತು ಎಲೆ ಉದುರುವುದು.',
+                    hi: 'पुरानी निचली पत्तियों पर गहरे भूरे रंग के गोल छल्लेदार धब्बे, आसपास की पत्ती का पीला पड़ना और झड़ना।'
+                },
+                causes: {
+                    en: 'Fungal pathogen Alternaria solani thriving in warm, humid weather and splashing irrigation water.',
+                    kn: 'ಬೆಚ್ಚಗಿನ, ತೇವಾಂಶವುಳ್ಳ ಹವಾಮಾನದಲ್ಲಿ ಬೆಳೆಯುವ ಆಲ್ಟರ್ನೇರಿಯಾ ಸೊಲಾನಿ ಶಿಲೀಂಧ್ರ.',
+                    hi: 'गर्म, आर्द्र मौसम और सिंचाई के पानी की छींटों से फैलने वाला अल्टरनेरिया सोलानी कवक।'
+                },
+                organic: {
+                    en: 'Apply neem oil or copper-based fungicide weekly. Remove infected lower leaves immediately to improve airflow.',
+                    kn: 'ವಾರಕ್ಕೊಮ್ಮೆ ಬೇವಿನ ಎಣ್ಣೆ ಅಥವಾ ತಾಮ್ರ ಆಧಾರಿತ ಶಿಲೀಂಧ್ರನಾಶಕ ಸಿಂಪಡಿಸಿ. ಗಾಳಿಯಾಡಲು ಸೋಂಕಿತ ಕೆಳಗಿನ ಎಲೆಗಳನ್ನು ತೆಗೆಯಿರಿ.',
+                    hi: 'सप्ताह में एक बार नीम तेल या तांबा आधारित फफूंदनाशक का छिड़काव करें। हवा के प्रवाह के लिए संक्रमित निचली पत्तियों को हटा दें।'
+                },
+                chemical: {
+                    en: 'Apply chlorothalonil or mancozeb fungicide at 7–10 day intervals following label instructions.',
+                    kn: 'ಲೇಬಲ್ ಸೂಚನೆಗಳ ಪ್ರಕಾರ 7–10 ದಿನಗಳ ಅಂತರದಲ್ಲಿ ಕ್ಲೋರೋಥಾಲೋನಿಲ್ ಅಥವಾ ಮ್ಯಾಂಕೋಜೆಬ್ ಸಿಂಪಡಿಸಿ.',
+                    hi: 'लेबल निर्देशों के अनुसार 7–10 दिनों के अंतराल पर क्लोरोथालोनिल या मैंकोजेब का छिड़काव करें।'
+                },
+                prevention: {
+                    en: 'Practice 3-year crop rotation, mulch around the base to prevent soil splash, and use drip irrigation.',
+                    kn: '3 ವರ್ಷಗಳ ಬೆಳೆ ಪರಿವರ್ತನೆ ಪಾಲಿಸಿ, ಮಲ್ಚಿಂಗ್ ಮಾಡಿ ಮತ್ತು ಹನಿ ನೀರಾವರಿ ಬಳಸಿ.',
+                    hi: '3 साल का फसल चक्र अपनाएं, मिट्टी की छींटों से बचने के लिए मल्चिंग करें और ड्रिप सिंचाई का उपयोग करें।'
+                }
+            },
+            {
+                id: 'late-blight',
+                crop: 'Potato',
+                severity: 'High',
+                name: { en: 'Late Blight', kn: 'ಲೇಟ್ ಬ್ಲೈಟ್ (ಹಿಂಗಾರು ಕೊಳೆ)', hi: 'लेट ब्लाइट (पछेती झुलसा)' },
+                symptoms: {
+                    en: 'Irregular water-soaked dark green to black lesions on leaves and stems, often with white fuzzy mold on the leaf undersides in damp conditions.',
+                    kn: 'ಎಲೆ ಮತ್ತು ಕಾಂಡಗಳ ಮೇಲೆ ಕಡು ಹಸಿರು/ಕಪ್ಪು ನೀರಿನಿಂದ ತೋಯ್ದ ಚುಕ್ಕೆಗಳು, ತೇವಾಂಶದಲ್ಲಿ ಎಲೆಯ ಕೆಳಭಾಗದಲ್ಲಿ ಬಿಳಿ ಬೂಷ್ಟು.',
+                    hi: 'पत्तियों और तनों पर गहरे हरे से काले पानी से भीगे धब्बे, नम मौसम में पत्ती के नीचे सफेद फफूंद।'
+                },
+                causes: {
+                    en: 'Oomycete Phytophthora infestans spread rapidly by cool, wet weather and windborne spores.',
+                    kn: 'ತಂಪಾದ, ತೇವಭರಿತ ಹವಾಮಾನ ಮತ್ತು ಗಾಳಿಯ ಮೂಲಕ ವೇಗವಾಗಿ ಹರಡುವ ಫೈಟೋಫ್ಥೋರಾ ಇನ್‌ಫೆಸ್ಟಾನ್ಸ್.',
+                    hi: 'ठंडे, गीले मौसम और हवा से तेजी से फैलने वाला फाइटोफ्थोरा इन्फेस्टैंस।'
+                },
+                organic: {
+                    en: 'Copper hydroxide spray as a preventative barrier; destroy heavily infected plants promptly to halt spread.',
+                    kn: 'ತಡೆಗಟ್ಟುವಿಕೆಯಾಗಿ ಕಾಪರ್ ಹೈಡ್ರಾಕ್ಸೈಡ್ ಸಿಂಪಡಿಸಿ; ತೀವ್ರವಾಗಿ ಸೋಂಕಿತ ಸಸ್ಯಗಳನ್ನು ತಕ್ಷಣ ನಾಶಪಡಿಸಿ.',
+                    hi: 'बचाव के लिए कॉपर हाइड्रॉक्साइड का छिड़काव करें; अधिक संक्रमित पौधों को तुरंत नष्ट कर दें।'
+                },
+                chemical: {
+                    en: 'Use systemic fungicides such as metalaxyl or fluopicolide at the first sign of local blight alerts.',
+                    kn: 'ಮೊದಲ ಲಕ್ಷಣಗಳು ಕಂಡುಬಂದಾಗ ಮೆಟಾಲಾಕ್ಸಿಲ್ ಅಥವಾ ಫ್ಲುಯೋಪಿಕೋಲೈಡ್ ಶಿಲೀಂಧ್ರನಾಶಕ ಬಳಸಿ.',
+                    hi: 'रोग के पहले संकेत पर मेटालैक्सिल या फ्लुओपिकोलाइड जैसे प्रणालीगत कवकनाशी का उपयोग करें।'
+                },
+                prevention: {
+                    en: 'Plant certified blight-resistant seed tubers, avoid overhead watering, and hill soil well over tubers.',
+                    kn: 'ದೃಢೀಕೃತ ರೋಗ ನಿರೋಧಕ ಬೀಜಗಳನ್ನು ನೆಡಿ ಮತ್ತು ಮೇಲಿನಿಂದ ನೀರು ಹಾಯಿಸುವುದನ್ನು ತಪ್ಪಿಸಿ.',
+                    hi: 'प्रमाणित रोग प्रतिरोधी बीजों का रोपण करें और ऊपर से पानी देने से बचें।'
+                }
+            },
+            {
+                id: 'powdery-mildew',
+                crop: 'Grape',
+                severity: 'Moderate',
+                name: { en: 'Powdery Mildew', kn: 'ಬೂದಿ ರೋಗ (ಪೌಡರಿ ಮಿಲ್ಡ್ಯೂ)', hi: 'चूर्णिल आसिता (पाउडरी मिल्ड्यू)' },
+                symptoms: {
+                    en: 'White to grayish powdery fungal coating on the upper surfaces of leaves, shoots, and young fruit clusters.',
+                    kn: 'ಎಲೆಗಳ ಮೇಲ್ಭಾಗ, ಚಿಗುರು ಮತ್ತು ಕಾಯಿಗಳ ಮೇಲೆ ಬಿಳಿ ಅಥವಾ ಬೂದು ಬಣ್ಣದ ಪುಡಿಯಂತಹ ಶಿಲೀಂಧ್ರ ಪದರ.',
+                    hi: 'पत्तियों की ऊपरी सतह, टहनियों और फलों पर सफेद से भूरे रंग की पाउडर जैसी फफूंद की परत।'
+                },
+                causes: {
+                    en: 'Fungal spores flourishing in mild temperatures (20–27°C) with high humidity and shaded canopies.',
+                    kn: '20–27°C ತಾಪಮಾನ ಮತ್ತು ಹೆಚ್ಚಿನ ತೇವಾಂಶವಿರುವ ನೆರಳಿನ ಪ್ರದೇಶಗಳಲ್ಲಿ ಬೆಳೆಯುವ ಶಿಲೀಂಧ್ರ.',
+                    hi: '20–27°C तापमान, उच्च आर्द्रता और छायादार जगहों में पनपने वाले कवक बीजाणु।'
+                },
+                organic: {
+                    en: 'Spray potassium bicarbonate solution, sulfur dust, or diluted milk spray (1:9 ratio with water) every 7 days.',
+                    kn: 'ಪ್ರತಿ 7 ದಿನಗಳಿಗೊಮ್ಮೆ ಪೊಟ್ಯಾಸಿಯಮ್ ಬೈಕಾರ್ಬೋನೇಟ್ ದ್ರಾವಣ ಅಥವಾ ಗಂಧಕದ ಪುಡಿ ಸಿಂಪಡಿಸಿ.',
+                    hi: 'हर 7 दिन में पोटैशियम बाइकार्बोनेट घोल या सल्फर डस्ट का छिड़काव करें।'
+                },
+                chemical: {
+                    en: 'Apply myclobutanil or trifloxystrobin early in the season before canopy closure.',
+                    kn: 'ಋತುವಿನ ಆರಂಭದಲ್ಲಿ ಮೈಕ್ಲೋಬುಟಾನಿಲ್ ಅಥವಾ ಟ್ರೈಫ್ಲೋಕ್ಸಿಸ್ಟ್ರೋಬಿನ್ ಸಿಂಪಡಿಸಿ.',
+                    hi: 'मौसम की शुरुआत में माइक्लोबुटानिल या ट्राइफ्लोक्सीस्ट्रोबिन का उपयोग करें।'
+                },
+                prevention: {
+                    en: 'Prune vines for optimal sunlight penetration and air circulation; avoid excessive nitrogen fertilizer.',
+                    kn: 'ಸೂರ್ಯನ ಬೆಳಕು ಮತ್ತು ಗಾಳಿಯಾಡಲು ಬಳ್ಳಿಗಳನ್ನು ಚೆನ್ನಾಗಿ ಕತ್ತರಿಸಿ; ಹೆಚ್ಚಿನ ಸಾರಜನಕ ಗೊಬ್ಬರ ತಪ್ಪಿಸಿ.',
+                    hi: 'धूप और हवा के संचार के लिए बेलों की छंटाई करें; अत्यधिक नाइट्रोजन उर्वरक से बचें।'
+                }
+            },
+            {
+                id: 'bacterial-leaf-spot',
+                crop: 'Pepper',
+                severity: 'Moderate',
+                name: { en: 'Bacterial Leaf Spot', kn: 'ಬ್ಯಾಕ್ಟೀರಿಯಾ ಎಲೆ ಚುಕ್ಕೆ ರೋಗ', hi: 'जीवाणु पत्ती धब्बा रोग' },
+                symptoms: {
+                    en: 'Small, dark, water-soaked spots on leaves that turn brown with yellow halos, leading to defoliation and scarred fruit.',
+                    kn: 'ಎಲೆಗಳ ಮೇಲೆ ಸಣ್ಣ ಕಪ್ಪು ಚುಕ್ಕೆಗಳು ಹಳದಿ ಅಂಚಿನೊಂದಿಗೆ ಕಂದು ಬಣ್ಣಕ್ಕೆ ತಿರುಗಿ, ಎಲೆ ಉದುರುವುದು.',
+                    hi: 'पत्तियों पर छोटे, गहरे, पानी से भीगे धब्बे जो पीले घेरे के साथ भूरे हो जाते हैं।'
+                },
+                causes: {
+                    en: 'Xanthomonas bacteria entering through leaf stomata or wounds during warm, rainy conditions.',
+                    kn: 'ಬೆಚ್ಚಗಿನ, ಮಳೆಯ ವಾತಾವರಣದಲ್ಲಿ ಎಲೆಯ ರಂಧ್ರಗಳ ಮೂಲಕ ಪ್ರವೇಶಿಸುವ ಜಾಂಥೋಮೋನಾಸ್ ಬ್ಯಾಕ್ಟೀರಿಯಾ.',
+                    hi: 'गर्म, बरसाती मौसम में पत्तियों के छिद्रों से प्रवेश करने वाले ज़ैंथोमोनस बैक्टीरिया।'
+                },
+                organic: {
+                    en: 'Copper bactericide mixed with mancozeb-free organic stickers; remove and discard infected plant debris.',
+                    kn: 'ತಾಮ್ರದ ಬ್ಯಾಕ್ಟೀರಿಯಾನಾಶಕ ಸಿಂಪಡಿಸಿ ಮತ್ತು ಸೋಂಕಿತ ಸಸ್ಯದ ಅವಶೇಷಗಳನ್ನು ತೆಗೆದುಹಾಕಿ.',
+                    hi: 'कॉपर बैक्टीरीसाइड का छिड़काव करें और संक्रमित पौधों के मलबे को हटाकर नष्ट करें।'
+                },
+                chemical: {
+                    en: 'Fixed copper sprays combined with streptomycin (where permitted) during early vegetative stages.',
+                    kn: 'ಆರಂಭಿಕ ಹಂತದಲ್ಲಿ ತಾಮ್ರದ ಸ್ಪ್ರೇಗಳನ್ನು ಸ್ಟ್ರೆಪ್ಟೊಮೈಸಿನ್ (ಅನುಮತಿ ಇದ್ದಲ್ಲಿ) ಜೊತೆ ಬಳಸಿ.',
+                    hi: 'प्रारंभिक अवस्था में स्ट्रेप्टोमाइसिन (जहाँ अनुमति हो) के साथ फिक्स्ड कॉपर स्प्रे का उपयोग करें।'
+                },
+                prevention: {
+                    en: 'Use disease-free seeds, sanitize pruning tools, and avoid working in fields when foliage is wet.',
+                    kn: 'ರೋಗಮುಕ್ತ ಬೀಜಗಳನ್ನು ಬಳಸಿ, ಕತ್ತರಿಸುವ ಉಪಕರಣಗಳನ್ನು ಸ್ವಚ್ಛಗೊಳಿಸಿ.',
+                    hi: 'रोग-मुक्त बीजों का उपयोग करें और पत्तियों के गीले होने पर खेत में काम करने से बचें।'
+                }
+            },
+            {
+                id: 'leaf-rust',
+                crop: 'Wheat',
+                severity: 'High',
+                name: { en: 'Leaf Rust', kn: 'ಎಲೆ ತುಕ್ಕು ರೋಗ', hi: 'पत्ती रतुआ (लीफ रस्ट)' },
+                symptoms: {
+                    en: 'Numerous small, orange-brown powdery pustules scattered on upper leaf blades that rub off as rusty dust.',
+                    kn: 'ಎಲೆಗಳ ಮೇಲ್ಭಾಗದಲ್ಲಿ ಕಿತ್ತಳೆ-ಕಂದು ಬಣ್ಣದ ಪುಡಿಯಂತಹ ತುಕ್ಕು ಚುಕ್ಕೆಗಳು.',
+                    hi: 'पत्तियों की ऊपरी सतह पर अनेक छोटे, नारंगी-भूरे पाउडर जैसे दाने जो छूने पर जंग जैसे लगते हैं।'
+                },
+                causes: {
+                    en: 'Puccinia triticina fungus carried long distances by wind currents under moderate, moist conditions.',
+                    kn: 'ಗಾಳಿಯ ಮೂಲಕ ದೂರದವರೆಗೆ ಹರಡುವ ಪಕ್ಸಿನಿಯಾ ಟ್ರಿಟಿಸಿನಾ ಶಿಲೀಂಧ್ರ.',
+                    hi: 'हवा की धाराओं द्वारा लंबी दूरी तक ले जाने वाला पक्सिनिया ट्रिटिसिना कवक।'
+                },
+                organic: {
+                    en: 'Plant resistant wheat cultivars and apply sulfur-based foliar treatments early in infection cycles.',
+                    kn: 'ರೋಗ ನಿರೋಧಕ ಗೋಧಿ ತಳಿಗಳನ್ನು ಬೆಳೆಯಿರಿ ಮತ್ತು ಆರಂಭದಲ್ಲಿ ಗಂಧಕದ ಚಿಕಿತ್ಸೆ ನೀಡಿ.',
+                    hi: 'रोग प्रतिरोधी गेहूं की किस्में लगाएं और संक्रमण की शुरुआत में सल्फर उपचार करें।'
+                },
+                chemical: {
+                    en: 'Apply triazole or strobilurin fungicides (e.g., propiconazole) when flag leaves show initial pustules.',
+                    kn: 'ಆರಂಭಿಕ ಲಕ್ಷಣಗಳು ಕಂಡಾಗ ಪ್ರೊಪಿಕೋನಜೋಲ್ ಶಿಲೀಂಧ್ರನಾಶಕವನ್ನು ಸಿಂಪಡಿಸಿ.',
+                    hi: 'शुरुआती लक्षण दिखने पर प्रोपिकोनाजोल जैसे कवकनाशी का छिड़काव करें।'
+                },
+                prevention: {
+                    en: 'Eliminate volunteer wheat plants between seasons and diversify cultivar genetics across fields.',
+                    kn: 'ಋತುಗಳ ನಡುವೆ ತಾನಾಗಿಯೇ ಬೆಳೆದ ಗೋಧಿ ಸಸ್ಯಗಳನ್ನು ತೆಗೆಯಿರಿ ಮತ್ತು ವಿವಿಧ ತಳಿಗಳನ್ನು ಬೆಳೆಯಿರಿ.',
+                    hi: 'मौसम के बीच अपने आप उगे गेहूं के पौधों को हटा दें और खेतों में विविध किस्में लगाएं।'
+                }
+            },
+            {
+                id: 'leaf-curl',
+                crop: 'Tomato',
+                severity: 'Low',
+                name: { en: 'Yellow Leaf Curl', kn: 'ಎಲೆ ಮುದುಡುವ ವೈರಸ್ ರೋಗ', hi: 'पीली पत्ती मरोड़ रोग' },
+                symptoms: {
+                    en: 'Upward curling of leaf edges, severe yellowing between veins, stunted plant growth, and reduced fruit set.',
+                    kn: 'ಎಲೆಗಳ ಅಂಚು ಮೇಲಕ್ಕೆ ಮುದುಡುವುದು, ಹಳದಿ ಬಣ್ಣಕ್ಕೆ ತಿರುಗುವುದು ಮತ್ತು ಗಿಡದ ಬೆಳವಣಿಗೆ ಕುಂಠಿತವಾಗುವುದು.',
+                    hi: 'पत्तियों के किनारों का ऊपर की ओर मुड़ना, पीलापन, पौधे का बौना विकास और कम फल लगना।'
+                },
+                causes: {
+                    en: 'Tomato Yellow Leaf Curl Virus (TYLCV) transmitted primarily by silverleaf whiteflies.',
+                    kn: 'ಬಿಳಿ ನೊಣಗಳಿಂದ ಹರಡುವ ಟೊಮೇಟೊ ಯೆಲ್ಲೋ ಲೀಫ್ ಕರ್ಲ್ ವೈರಸ್.',
+                    hi: 'सफेद मक्खियों द्वारा मुख्य रूप से फैलने वाला टोमेटो येलो लीफ कर्ल वायरस।'
+                },
+                organic: {
+                    en: 'Install fine insect-proof netting, deploy yellow sticky traps, and apply insecticidal soap against whiteflies.',
+                    kn: 'ಕೀಟ-ನಿರೋಧಕ ಬಲೆಗಳನ್ನು ಅಳವಡಿಸಿ ಮತ್ತು ಹಳದಿ ಅಂಟು ಬಲೆಗಳನ್ನು ಬಳಸಿ.',
+                    hi: 'कीट-रोधी जाली लगाएं, पीले चिपचिपे जाल (स्टिकी ट्रैप) का उपयोग करें।'
+                },
+                chemical: {
+                    en: 'Use targeted systemic insecticides like imidacloprid on young transplants to suppress vector populations.',
+                    kn: 'ಬಿಳಿ ನೊಣಗಳನ್ನು ನಿಯಂತ್ರಿಸಲು ಇಮಿಡಾಕ್ಲೋಪ್ರಿಡ್ ಕೀಟನಾಶಕವನ್ನು ಬಳಸಿ.',
+                    hi: 'सफेद मक्खियों को नियंत्रित करने के लिए इमिडाक्लोप्रिड जैसे प्रणालीगत कीटनाशक का उपयोग करें।'
+                },
+                prevention: {
+                    en: 'Control surrounding weeds that host whiteflies and choose TYLCV-resistant hybrid varieties.',
+                    kn: 'ಸುತ್ತಲಿನ ಕಳೆಗಳನ್ನು ನಿಯಂತ್ರಿಸಿ ಮತ್ತು ರೋಗ ನಿರೋಧಕ ಹೈಬ್ರಿಡ್ ತಳಿಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.',
+                    hi: 'आसपास के खरपतवारों को नियंत्रित करें और रोग प्रतिरोधी हाइब्रिड किस्मों का चयन करें।'
+                }
+            }
+        ];
+
+        // --- Mock Dataset: Pesticides (Localized) ---
+        const PESTICIDES = [
+            {
+                name: { en: 'Neem Oil (Azadirachtin)', kn: 'ಬೇವಿನ ಎಣ್ಣೆ (ಅಜಾಡಿರಾಕ್ಟಿನ್)', hi: 'नीम का तेल (अज़ादिराक्टिन)' },
+                type: 'Organic',
+                targets: { en: 'Aphids, Whiteflies, Early Blight, Powdery Mildew', kn: 'ಹೇನು, ಬಿಳಿ ನೊಣ, ಅರ್ಲಿ ಬ್ಲೈಟ್, ಬೂದಿ ರೋಗ', hi: 'माहू, सफेद मक्खी, अर्ली ब्लाइट, पाउडरी मिल्ड्यू' },
+                dosage: { en: '5 ml / L water', kn: '5 ಮಿಲಿ / ಲೀ ನೀರು', hi: '5 मिली / लीटर पानी' },
+                waiting: { en: '0 Days', kn: '0 ದಿನಗಳು', hi: '0 दिन' },
+                safety: { en: 'Wear gloves; spray in early morning or dusk to protect bees.', kn: 'ಕೈಗವಸು ಧರಿಸಿ; ಜೇನುನೊಣಗಳ ರಕ್ಷಣೆಗಾಗಿ ಬೆಳಿಗ್ಗೆ ಅಥವಾ ಸಂಜೆ ಸಿಂಪಡಿಸಿ.', hi: 'दस्ताने पहनें; मधुमक्खियों की सुरक्षा के लिए सुबह या शाम को छिड़काव करें।' }
+            },
+            {
+                name: { en: 'Copper Hydroxide', kn: 'ಕಾಪರ್ ಹೈಡ್ರಾಕ್ಸೈಡ್', hi: 'कॉपर हाइड्रॉक्साइड' },
+                type: 'Organic',
+                targets: { en: 'Late Blight, Bacterial Leaf Spot', kn: 'ಲೇಟ್ ಬ್ಲೈಟ್, ಬ್ಯಾಕ್ಟೀರಿಯಾ ಎಲೆ ಚುಕ್ಕೆ', hi: 'लेट ब्लाइट, जीवाणु पत्ती धब्बा' },
+                dosage: { en: '2.5 g / L water', kn: '2.5 ಗ್ರಾಂ / ಲೀ ನೀರು', hi: '2.5 ग्राम / लीटर पानी' },
+                waiting: { en: '1 Day', kn: '1 ದಿನ', hi: '1 दिन' },
+                safety: { en: 'Avoid eye contact; do not exceed seasonal soil copper limits.', kn: 'ಕಣ್ಣಿಗೆ ತಾಗದಂತೆ ಎಚ್ಚರ ವಹಿಸಿ; ಮಣ್ಣಿನಲ್ಲಿ ತಾಮ್ರದ ಮಿತಿ ಮೀರಬಾರದು.', hi: 'आंखों के संपर्क से बचें; मिट्टी में तांबे की मौसमी सीमा से अधिक न डालें।' }
+            },
+            {
+                name: { en: 'Potassium Bicarbonate', kn: 'ಪೊಟ್ಯಾಸಿಯಮ್ ಬೈಕಾರ್ಬೋನೇಟ್', hi: 'पोटैशियम बाइकार्बोनेट' },
+                type: 'Organic',
+                targets: { en: 'Powdery Mildew, Black Spot', kn: 'ಬೂದಿ ರೋಗ, ಕಪ್ಪು ಚುಕ್ಕೆ', hi: 'पाउडरी मिल्ड्यू, ब्लैक स्पॉट' },
+                dosage: { en: '3 g / L water', kn: '3 ಗ್ರಾಂ / ಲೀ ನೀರು', hi: '3 ग्राम / लीटर पानी' },
+                waiting: { en: '0 Days', kn: '0 ದಿನಗಳು', hi: '0 दिन' },
+                safety: { en: 'Low toxicity; test on a small leaf before full application.', kn: 'ಕಡಿಮೆ ವಿಷತ್ವ; ಪೂರ್ಣ ಸಿಂಪಡಣೆಗೆ ಮುನ್ನ ಸಣ್ಣ ಎಲೆಯ ಮೇಲೆ ಪರೀಕ್ಷಿಸಿ.', hi: 'कम विषाक्तता; पूरे छिड़काव से पहले एक छोटी पत्ती पर परीक्षण करें।' }
+            },
+            {
+                name: { en: 'Chlorothalonil 75% WP', kn: 'ಕ್ಲೋರೋಥಾಲೋನಿಲ್ 75% WP', hi: 'क्लोरोथालोनिल 75% WP' },
+                type: 'Chemical',
+                targets: { en: 'Early Blight, Late Blight, Rust', kn: 'ಅರ್ಲಿ ಬ್ಲೈಟ್, ಲೇಟ್ ಬ್ಲೈಟ್, ತುಕ್ಕು ರೋಗ', hi: 'अर्ली ब्लाइट, लेट ब्लाइट, रतुआ' },
+                dosage: { en: '2 g / L water', kn: '2 ಗ್ರಾಂ / ಲೀ ನೀರು', hi: '2 ग्राम / लीटर पानी' },
+                waiting: { en: '7 Days', kn: '7 ದಿನಗಳು', hi: '7 दिन' },
+                safety: { en: 'Full PPE, mask, and gloves required; keep away from waterways.', kn: 'ಮಾಸ್ಕ್ ಮತ್ತು ಕೈಗವಸು ಕಡ್ಡಾಯ; ಜಲಮೂಲಗಳಿಂದ ದೂರವಿಡಿ.', hi: 'मास्क और दस्ताने आवश्यक; जल स्रोतों से दूर रखें।' }
+            },
+            {
+                name: { en: 'Mancozeb 75% WP', kn: 'ಮ್ಯಾಂಕೋಜೆಬ್ 75% WP', hi: 'मैंकोजेब 75% WP' },
+                type: 'Chemical',
+                targets: { en: 'Early Blight, Leaf Spot, Downy Mildew', kn: 'ಅರ್ಲಿ ಬ್ಲೈಟ್, ಎಲೆ ಚುಕ್ಕೆ, ಡೌನಿ ಮಿಲ್ಡ್ಯೂ', hi: 'अर्ली ब्लाइट, पत्ती धब्बा, डाउनी मिल्ड्यू' },
+                dosage: { en: '2.5 g / L water', kn: '2.5 ಗ್ರಾಂ / ಲೀ ನೀರು', hi: '2.5 ग्राम / लीटर पानी' },
+                waiting: { en: '5–14 Days', kn: '5–14 ದಿನಗಳು', hi: '5–14 दिन' },
+                safety: { en: 'Use respirator; wash hands and clothing immediately after spraying.', kn: 'ಮಾಸ್ಕ್ ಬಳಸಿ; ಸಿಂಪಡಿಸಿದ ತಕ್ಷಣ ಕೈ ಮತ್ತು ಬಟ್ಟೆಗಳನ್ನು ತೊಳೆಯಿರಿ.', hi: 'रेस्पिरेटर का उपयोग करें; छिड़काव के बाद तुरंत हाथ और कपड़े धोएं।' }
+            },
+            {
+                name: { en: 'Imidacloprid 17.8% SL', kn: 'ಇಮಿಡಾಕ್ಲೋಪ್ರಿಡ್ 17.8% SL', hi: 'इमिडाक्लोप्रिड 17.8% SL' },
+                type: 'Chemical',
+                targets: { en: 'Whiteflies (Leaf Curl Vector), Aphids', kn: 'ಬಿಳಿ ನೊಣಗಳು, ಹೇನುಗಳು', hi: 'सफेद मक्खियां, माहू' },
+                dosage: { en: '0.5 ml / L water', kn: '0.5 ಮಿಲಿ / ಲೀ ನೀರು', hi: '0.5 मिली / लीटर पानी' },
+                waiting: { en: '21 Days', kn: '21 ದಿನಗಳು', hi: '21 दिन' },
+                safety: { en: 'Highly toxic to pollinators; never apply during flowering.', kn: 'ಪರಾಗಸ್ಪರ್ಶಕಗಳಿಗೆ ಅಪಾಯಕಾರಿ; ಹೂ ಬಿಡುವ ಸಮಯದಲ್ಲಿ ಬಳಸಬೇಡಿ.', hi: 'परागकणों (मधुमक्खियों) के लिए अत्यधिक विषाक्त; फूल आने पर प्रयोग न करें।' }
+            }
+        ];
+
+        // --- Admin Submissions Mock Data ---
+        const ADMIN_SUBMISSIONS = [
+            { user: 'ramesh.patel@farm.org', crop: 'Tomato', diseaseId: 'early-blight', status: 'verified', actionKey: 'action_review', toastKey: 'toast_admin_approved' },
+            { user: 'anita.k@agri.in', crop: 'Potato', diseaseId: 'late-blight', status: 'pending', actionKey: 'action_verify', toastKey: 'toast_admin_verified' },
+            { user: 'carlos.m@verde.co', crop: 'Wheat', diseaseId: 'leaf-rust', status: 'verified', actionKey: 'action_review', toastKey: 'toast_admin_opened' }
+        ];
+
+        // --- App State ---
+        let currentLang = localStorage.getItem('agrocare_lang') || 'en';
+        if (!TRANSLATIONS[currentLang]) currentLang = 'en';
+
+        let savedGuides = JSON.parse(localStorage.getItem('agrocare_saved_guides') || '[]');
+        let totalScans = parseInt(localStorage.getItem('agrocare_total_scans') || '14', 10);
+        let activityLog = JSON.parse(localStorage.getItem('agrocare_activity') || 'null') || [
+            { timeKey: 'time_today', textKey: 'act_default_1', icon: 'fa-microscope', color: 'text-agro-600' },
+            { timeKey: 'time_yesterday', textKey: 'act_default_2', icon: 'fa-flask', color: 'text-amber-600' },
+            { timeKey: 'time_2days', textKey: 'act_default_3', icon: 'fa-book-open', color: 'text-sky-600' }
+        ];
+        let currentUser = JSON.parse(localStorage.getItem('agrocare_user') || 'null');
+        let authMode = 'login';
+        let currentModalDiseaseId = null;
+        let currentDiagnosedDiseaseId = 'early-blight';
+        let currentDiagnosedIsHealthy = false;
+        let currentDiagnosedCrop = 'Tomato';
+        let currentDiagnosedMismatch = null;
+        let uploadedFileName = '';
+        let uploadedImageDataUrl = '';
+        let currentPesticideFilter = 'All';
+
+        // --- Translation Helper ---
+        function t(key, vars = {}) {
+            const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+            let str = dict[key] !== undefined ? dict[key] : (TRANSLATIONS.en[key] || key);
+            Object.keys(vars).forEach(k => {
+                str = str.replaceAll(`{${k}}`, vars[k]);
+            });
+            return str;
+        }
+
+        function setLanguage(lang) {
+            if (!TRANSLATIONS[lang]) lang = 'en';
+            currentLang = lang;
+            localStorage.setItem('agrocare_lang', lang);
+            document.documentElement.lang = lang;
+
+            const dSel = document.getElementById('lang-select-desktop');
+            const mSel = document.getElementById('lang-select-mobile');
+            if (dSel) dSel.value = lang;
+            if (mSel) mSel.value = lang;
+
+            applyTranslations();
+            renderDashboard();
+            renderDiseases();
+            filterPesticides(currentPesticideFilter);
+            analyzeSoil(null);
+            renderAdminSubmissions();
+            renderAuthNav();
+            updateAuthModalUI();
+            if (currentModalDiseaseId) {
+                const d = DISEASES.find(x => x.id === currentModalDiseaseId);
+                if (d) {
+                    document.getElementById('modal-crop').textContent = t('crop_' + d.crop);
+                    document.getElementById('modal-title').textContent = d.name[currentLang] || d.name.en;
+                    const sevEl = document.getElementById('modal-severity');
+                    sevEl.textContent = `${t('sev_' + d.severity)} ${t('sev_suffix')}`;
+                    document.getElementById('modal-symptoms').textContent = d.symptoms[currentLang] || d.symptoms.en;
+                    document.getElementById('modal-causes').textContent = d.causes[currentLang] || d.causes.en;
+                    document.getElementById('modal-organic').textContent = d.organic[currentLang] || d.organic.en;
+                    document.getElementById('modal-chemical').textContent = d.chemical[currentLang] || d.chemical.en;
+                    document.getElementById('modal-prevention').textContent = d.prevention[currentLang] || d.prevention.en;
+                    updateModalSaveBtn();
+                }
+            }
+            if (!document.getElementById('diagnosis-result').classList.contains('hidden')) {
+                renderDiagnosisResult();
+            }
+            showToast(t('toast_lang_changed'));
+        }
+
+        function applyTranslations() {
+            document.title = t('page_title');
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                el.textContent = t(key);
+            });
+            document.querySelectorAll('[data-i18n-html]').forEach(el => {
+                const key = el.getAttribute('data-i18n-html');
+                el.innerHTML = t(key);
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                el.placeholder = t(key);
+            });
+        }
+
+        // --- Navigation ---
+        function navigateTo(route) {
+            if (route === 'admin' && (!currentUser || currentUser.role !== 'admin')) {
+                showToast(t('toast_admin_denied'));
+                openAuthModal('login');
+                selectAuthRole('admin');
+                return;
+            }
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            const target = document.getElementById('view-' + route);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.nav-link').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.route === route);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('mobile-menu-icon');
+            menu.classList.toggle('hidden');
+            icon.classList.toggle('fa-bars');
+            icon.classList.toggle('fa-xmark');
+        }
+
+        // --- Dashboard Rendering ---
+        function renderDashboard() {
+            document.getElementById('stat-total-scans').textContent = totalScans;
+            document.getElementById('stat-saved-guides').textContent = savedGuides.length;
+
+            const list = document.getElementById('activity-log-list');
+            if (activityLog.length === 0) {
+                list.innerHTML = `<li class="px-6 py-8 text-center text-earth-400">${t('dash_no_activity')}</li>`;
+                return;
+            }
+            list.innerHTML = activityLog.slice(0, 6).map(item => {
+                const displayTime = item.timeKey ? t(item.timeKey) : (item.time || t('time_just_now'));
+                let displayText = item.text || '';
+                if (item.textKey) {
+                    const vars = { ...(item.vars || {}) };
+                    if (item.diseaseId) {
+                        const d = DISEASES.find(x => x.id === item.diseaseId);
+                        if (d) vars.name = d.name[currentLang] || d.name.en;
+                    }
+                    if (item.cropKey) {
+                        vars.crop = t('crop_' + item.cropKey);
+                    }
+                    displayText = t(item.textKey, vars);
+                }
+                return `
+                    <li class="px-6 py-3.5 flex items-center gap-3.5 hover:bg-earth-50/70 transition">
+                        <span class="w-8 h-8 rounded-lg bg-earth-100 flex items-center justify-center ${item.color}"><i class="fa-solid ${item.icon}"></i></span>
+                        <div class="flex-grow">
+                            <p class="text-agro-900 font-medium">${displayText}</p>
+                            <p class="text-xs text-earth-400">${displayTime}</p>
+                        </div>
+                    </li>
+                `;
+            }).join('');
+        }
+
+        function addActivity(entry) {
+            activityLog.unshift({ timeKey: 'time_just_now', ...entry });
+            localStorage.setItem('agrocare_activity', JSON.stringify(activityLog));
+            renderDashboard();
+        }
+
+        function clearActivityLog() {
+            activityLog = [];
+            localStorage.setItem('agrocare_activity', JSON.stringify(activityLog));
+            renderDashboard();
+            showToast(t('toast_log_cleared'));
+        }
+
+        // --- Diseases Library ---
+        function getSeverityBadge(sev) {
+            if (sev === 'High') return 'bg-rose-100 text-rose-800';
+            if (sev === 'Moderate') return 'bg-amber-100 text-amber-800';
+            return 'bg-emerald-100 text-emerald-800';
+        }
+
+        function renderDiseases() {
+            const q = document.getElementById('disease-search').value.toLowerCase();
+            const crop = document.getElementById('disease-crop-filter').value;
+            const sev = document.getElementById('disease-severity-filter').value;
+
+            const filtered = DISEASES.filter(d => {
+                const nameLoc = (d.name[currentLang] || d.name.en).toLowerCase();
+                const sympLoc = (d.symptoms[currentLang] || d.symptoms.en).toLowerCase();
+                const cropLoc = t('crop_' + d.crop).toLowerCase();
+                const matchQ = !q || nameLoc.includes(q) || sympLoc.includes(q) || cropLoc.includes(q) ||
+                               d.name.en.toLowerCase().includes(q) || d.crop.toLowerCase().includes(q) || d.symptoms.en.toLowerCase().includes(q);
+                const matchCrop = crop === 'All' || d.crop === crop;
+                const matchSev = sev === 'All' || d.severity === sev;
+                return matchQ && matchCrop && matchSev;
+            });
+
+            const grid = document.getElementById('diseases-grid');
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-earth-500">${t('dis_no_match')}</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(d => {
+                const isSaved = savedGuides.includes(d.id);
+                return `
+                    <div class="bg-white rounded-2xl border border-earth-200 shadow-sm hover:shadow-md hover:border-agro-300 transition p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <span class="text-xs font-bold uppercase tracking-wider text-agro-600 bg-agro-50 px-2.5 py-1 rounded-lg">${t('crop_' + d.crop)}</span>
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${getSeverityBadge(d.severity)}">${t('sev_' + d.severity)}</span>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-agro-900 mb-2">${d.name[currentLang] || d.name.en}</h3>
+                            <p class="text-xs text-earth-600 leading-relaxed line-clamp-3 mb-4">${d.symptoms[currentLang] || d.symptoms.en}</p>
+                        </div>
+                        <div class="flex items-center justify-between pt-3 border-t border-earth-100">
+                            <button onclick="openDiseaseDetail('${d.id}')" class="text-sm font-semibold text-agro-700 hover:text-agro-500 flex items-center gap-1.5">
+                                ${t('dis_view_guide')} <i class="fa-solid fa-arrow-right text-xs"></i>
+                            </button>
+                            <button onclick="toggleSaveGuide('${d.id}')" class="text-lg ${isSaved ? 'text-agro-600' : 'text-earth-300 hover:text-agro-600'} transition" title="${t('modal_save_guide')}">
+                                <i class="${isSaved ? 'fa-solid' : 'fa-regular'} fa-bookmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openDiseaseDetail(id) {
+            const d = DISEASES.find(x => x.id === id);
+            if (!d) return;
+            currentModalDiseaseId = id;
+            document.getElementById('modal-crop').textContent = t('crop_' + d.crop);
+            document.getElementById('modal-title').textContent = d.name[currentLang] || d.name.en;
+            const sevEl = document.getElementById('modal-severity');
+            sevEl.textContent = `${t('sev_' + d.severity)} ${t('sev_suffix')}`;
+            sevEl.className = 'px-3 py-1 rounded-full text-xs font-bold ' + getSeverityBadge(d.severity);
+            document.getElementById('modal-symptoms').textContent = d.symptoms[currentLang] || d.symptoms.en;
+            document.getElementById('modal-causes').textContent = d.causes[currentLang] || d.causes.en;
+            document.getElementById('modal-organic').textContent = d.organic[currentLang] || d.organic.en;
+            document.getElementById('modal-chemical').textContent = d.chemical[currentLang] || d.chemical.en;
+            document.getElementById('modal-prevention').textContent = d.prevention[currentLang] || d.prevention.en;
+            updateModalSaveBtn();
+
+            const modal = document.getElementById('disease-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDiseaseModal() {
+            const modal = document.getElementById('disease-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleSaveGuide(id) {
+            if (savedGuides.includes(id)) {
+                savedGuides = savedGuides.filter(x => x !== id);
+                showToast(t('toast_removed_guide'));
+            } else {
+                savedGuides.push(id);
+                showToast(t('toast_saved_guide'));
+            }
+            localStorage.setItem('agrocare_saved_guides', JSON.stringify(savedGuides));
+            renderDiseases();
+            renderDashboard();
+            updateModalSaveBtn();
+        }
+
+        function toggleSaveCurrentGuide() {
+            if (currentModalDiseaseId) toggleSaveGuide(currentModalDiseaseId);
+        }
+
+        function updateModalSaveBtn() {
+            const btn = document.getElementById('modal-save-btn');
+            if (!btn || !currentModalDiseaseId) return;
+            const isSaved = savedGuides.includes(currentModalDiseaseId);
+            btn.innerHTML = isSaved
+                ? `<i class="fa-solid fa-bookmark mr-1"></i> ${t('modal_saved')}`
+                : `<i class="fa-regular fa-bookmark mr-1"></i> ${t('modal_save_guide')}`;
+        }
+
+        // --- Leaf Upload & Diagnosis Simulator ---
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('leaf-file-input');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) handleFilePreview(e.target.files[0]);
+        });
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('drop-zone-active');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drop-zone-active'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('drop-zone-active');
+            if (e.dataTransfer.files[0]) handleFilePreview(e.dataTransfer.files[0]);
+        });
+
+        function detectCropFromFilename(name) {
+            const lower = (name || '').toLowerCase();
+            if (lower.includes('potato')) return 'Potato';
+            if (lower.includes('tomato')) return 'Tomato';
+            if (lower.includes('wheat')) return 'Wheat';
+            if (lower.includes('pepper') || lower.includes('capsicum')) return 'Pepper';
+            if (lower.includes('grape')) return 'Grape';
+            return null;
+        }
+
+        function detectHealthyFromFilename(name) {
+            const lower = (name || '').toLowerCase();
+            return lower.includes('healthy') || lower.includes('normal') || lower.includes('fresh') || lower.includes('clean');
+        }
+
+        function analyzeImageColorHeuristic(dataUrl, callback) {
+            if (!dataUrl) return callback(false);
+            const img = new Image();
+            img.onload = () => {
+                try {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = 48;
+                    canvas.height = 48;
+                    ctx.drawImage(img, 0, 0, 48, 48);
+                    const data = ctx.getImageData(0, 0, 48, 48).data;
+                    let greenPixels = 0, spotPixels = 0, total = 0;
+                    for (let i = 0; i < data.length; i += 4) {
+                        const r = data[i], g = data[i+1], b = data[i+2];
+                        if (r + g + b > 240 && Math.abs(r-g) < 20 && Math.abs(g-b) < 20) continue; // skip bright white bg
+                        total++;
+                        if (g > r + 12 && g > b + 8) greenPixels++;
+                        if (r > 110 && g < 110 && b < 90) spotPixels++;
+                    }
+                    if (total === 0) return callback(false);
+                    const greenRatio = greenPixels / total;
+                    const spotRatio = spotPixels / total;
+                    callback(greenRatio > 0.55 && spotRatio < 0.12);
+                } catch (_) {
+                    callback(false);
+                }
+            };
+            img.onerror = () => callback(false);
+            img.src = dataUrl;
+        }
+
+        function handleFilePreview(file) {
+            uploadedFileName = file.name || '';
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                uploadedImageDataUrl = ev.target.result;
+                document.getElementById('upload-preview-img').src = uploadedImageDataUrl;
+                document.getElementById('upload-file-name').textContent = uploadedFileName;
+                document.getElementById('upload-placeholder').classList.add('hidden');
+                document.getElementById('upload-preview-container').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetUpload(e) {
+            e.stopPropagation();
+            fileInput.value = '';
+            uploadedFileName = '';
+            uploadedImageDataUrl = '';
+            document.getElementById('upload-placeholder').classList.remove('hidden');
+            document.getElementById('upload-preview-container').classList.add('hidden');
+        }
+
+        function getSuitablePesticideText(diseaseId) {
+            const map = {
+                'early-blight': PESTICIDES[0],
+                'late-blight': PESTICIDES[1],
+                'powdery-mildew': PESTICIDES[2],
+                'leaf-rust': PESTICIDES[3],
+                'bacterial-leaf-spot': PESTICIDES[1],
+                'leaf-curl': PESTICIDES[5]
+            };
+            const p = map[diseaseId] || PESTICIDES[0];
+            const name = p.name[currentLang] || p.name.en;
+            const dosage = p.dosage[currentLang] || p.dosage.en;
+            const waiting = p.waiting[currentLang] || p.waiting.en;
+            const safety = p.safety[currentLang] || p.safety.en;
+            return `${name} (${t('type_' + p.type)}) — ${t('th_dosage')}: ${dosage}, ${t('th_waiting')}: ${waiting}. ${safety}`;
+        }
+
+        function renderDiagnosisResult() {
+            const pesticideBox = document.getElementById('diag-pesticide-box');
+            const guideBtn = document.getElementById('diag-guide-btn');
+            const pestBtn = document.getElementById('diag-pesticide-btn');
+            const labelEl = document.querySelector('[data-i18n="diag_detected_label"]');
+
+            if (currentDiagnosedIsHealthy) {
+                if (labelEl) labelEl.textContent = t('diag_no_issue_label');
+                document.getElementById('diag-disease-name').textContent = t('diag_no_issue_title');
+                document.getElementById('diag-crop-badge').textContent = `${t('label_crop')}: ${t('crop_' + currentDiagnosedCrop)} • ${t('diag_healthy_badge')}`;
+                document.getElementById('diag-organic').textContent = t('diag_healthy_awareness');
+                document.getElementById('diag-prevention').textContent = t('diag_healthy_prevention');
+                pesticideBox.classList.add('hidden');
+                guideBtn.classList.add('hidden');
+                pestBtn.classList.add('hidden');
+                return;
+            }
+
+            const match = DISEASES.find(d => d.id === currentDiagnosedDiseaseId) || DISEASES[0];
+            if (labelEl) labelEl.textContent = t('diag_detected_label');
+            document.getElementById('diag-disease-name').textContent = match.name[currentLang] || match.name.en;
+            let badge = `${t('label_crop')}: ${t('crop_' + match.crop)} • ${t('sev_suffix')}: ${t('sev_' + match.severity)}`;
+            if (currentDiagnosedMismatch) {
+                badge += ' — ' + t('diag_mismatch_warning', {
+                    detectedCrop: t('crop_' + currentDiagnosedMismatch.detected),
+                    selectedCrop: t('crop_' + currentDiagnosedMismatch.selected)
+                });
+            }
+            document.getElementById('diag-crop-badge').textContent = badge;
+            document.getElementById('diag-organic').textContent = match.organic[currentLang] || match.organic.en;
+            document.getElementById('diag-prevention').textContent = match.prevention[currentLang] || match.prevention.en;
+            document.getElementById('diag-pesticide-summary').textContent = getSuitablePesticideText(match.id);
+            pesticideBox.classList.remove('hidden');
+            guideBtn.classList.remove('hidden');
+            pestBtn.classList.remove('hidden');
+        }
+
+        function runDiagnosis() {
+            const selectedCrop = document.getElementById('diagnose-crop-select').value;
+            const conditionMode = document.getElementById('diagnose-condition-select').value;
+            document.getElementById('diagnosis-empty').classList.add('hidden');
+            document.getElementById('diagnosis-result').classList.add('hidden');
+            document.getElementById('diagnosis-loading').classList.remove('hidden');
+
+            const finalize = (isHealthy) => {
+                const detectedCrop = detectCropFromFilename(uploadedFileName) || selectedCrop;
+                const mismatch = (!isHealthy && detectedCrop !== selectedCrop)
+                    ? { detected: detectedCrop, selected: selectedCrop }
+                    : null;
+                const effectiveCrop = mismatch ? detectedCrop : selectedCrop;
+                const match = DISEASES.find(d => d.crop === effectiveCrop) || DISEASES[0];
+
+                currentDiagnosedIsHealthy = isHealthy;
+                currentDiagnosedCrop = effectiveCrop;
+                currentDiagnosedDiseaseId = match.id;
+                currentDiagnosedMismatch = mismatch;
+
+                renderDiagnosisResult();
+
+                document.getElementById('diagnosis-loading').classList.add('hidden');
+                document.getElementById('diagnosis-result').classList.remove('hidden');
+
+                totalScans += 1;
+                localStorage.setItem('agrocare_total_scans', totalScans);
+                addActivity({
+                    text: isHealthy
+                        ? `${t('crop_' + effectiveCrop)} — ${t('diag_no_issue_title')}`
+                        : `${t('crop_' + effectiveCrop)} — ${match.name[currentLang] || match.name.en}`,
+                    icon: isHealthy ? 'fa-circle-check' : 'fa-microscope',
+                    color: isHealthy ? 'text-emerald-600' : 'text-agro-600'
+                });
+                showToast(isHealthy ? t('diag_no_issue_title') : t('toast_diag_done', { name: match.name[currentLang] || match.name.en }));
+            };
+
+            setTimeout(() => {
+                if (conditionMode === 'healthy') return finalize(true);
+                if (conditionMode === 'diseased') return finalize(false);
+                if (detectHealthyFromFilename(uploadedFileName)) return finalize(true);
+                analyzeImageColorHeuristic(uploadedImageDataUrl, finalize);
+            }, 650);
+        }
+
+        // --- Soil Health Analyzer ---
+        function analyzeSoil(e) {
+            if (e) e.preventDefault();
+            const ph = parseFloat(document.getElementById('soil-ph').value);
+            const n = parseFloat(document.getElementById('soil-n').value);
+            const p = parseFloat(document.getElementById('soil-p').value);
+            const k = parseFloat(document.getElementById('soil-k').value);
+            const moisture = parseFloat(document.getElementById('soil-moisture').value);
+
+            let score = 100;
+            const amendments = [];
+            const cropKeys = [];
+
+            if (ph < 6.0) {
+                score -= 15;
+                amendments.push(t('soil_amend_acidic', { ph }));
+                cropKeys.push('sc_potatoes', 'sc_blueberries', 'sc_sweet_potatoes');
+            } else if (ph > 7.5) {
+                score -= 15;
+                amendments.push(t('soil_amend_alkaline', { ph }));
+                cropKeys.push('sc_asparagus', 'sc_beets', 'sc_barley');
+            } else {
+                amendments.push(t('soil_amend_ideal', { ph }));
+                cropKeys.push('sc_tomatoes', 'sc_wheat', 'sc_bell_peppers', 'sc_beans');
+            }
+
+            if (n < 40) { score -= 12; amendments.push(t('soil_amend_low_n')); }
+            if (p < 30) { score -= 10; amendments.push(t('soil_amend_low_p')); }
+            if (k < 40) { score -= 10; amendments.push(t('soil_amend_low_k')); }
+            if (moisture < 25) { score -= 8; amendments.push(t('soil_amend_low_m')); }
+            if (moisture > 75) { score -= 8; amendments.push(t('soil_amend_high_m')); }
+
+            score = Math.max(30, Math.min(100, score));
+            document.getElementById('soil-score-display').textContent = score;
+            document.getElementById('stat-soil-score').textContent = score + '/100';
+
+            document.getElementById('soil-amendments-list').innerHTML = amendments.map(a => `
+                <li class="flex items-start gap-2.5 bg-agro-50/60 p-3 rounded-xl border border-agro-100">
+                    <i class="fa-solid fa-check text-agro-600 mt-1"></i>
+                    <span>${a}</span>
+                </li>
+            `).join('');
+
+            document.getElementById('soil-crops-list').innerHTML = [...new Set(cropKeys)].map(ck => `
+                <span class="px-3.5 py-1.5 rounded-full bg-earth-100 text-agro-900 font-semibold text-xs border border-earth-200">
+                    <i class="fa-solid fa-seedling text-agro-600 mr-1"></i> ${t(ck)}
+                </span>
+            `).join('');
+
+            if (e) {
+                addActivity({
+                    textKey: 'act_soil_tpl',
+                    vars: { score, ph },
+                    icon: 'fa-flask',
+                    color: 'text-amber-600'
+                });
+                showToast(t('toast_soil_updated'));
+            }
+        }
+
+        // --- Pesticide Guide ---
+        function filterPesticides(type) {
+            currentPesticideFilter = type;
+            document.querySelectorAll('.pest-filter-btn').forEach(btn => {
+                const active = btn.dataset.type === type;
+                btn.className = active
+                    ? 'pest-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-agro-700 text-white transition'
+                    : 'pest-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white border border-earth-200 text-earth-700 hover:bg-agro-50 transition';
+            });
+
+            const rows = PESTICIDES.filter(p => type === 'All' || p.type === type);
+            document.getElementById('pesticide-table-body').innerHTML = rows.map(p => `
+                <tr class="hover:bg-earth-50/60 transition">
+                    <td class="px-5 py-4 font-bold text-agro-900">${p.name[currentLang] || p.name.en}</td>
+                    <td class="px-5 py-4">
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${p.type === 'Organic' ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800'}">${t('type_' + p.type)}</span>
+                    </td>
+                    <td class="px-5 py-4">${p.targets[currentLang] || p.targets.en}</td>
+                    <td class="px-5 py-4 font-mono text-xs">${p.dosage[currentLang] || p.dosage.en}</td>
+                    <td class="px-5 py-4 font-semibold">${p.waiting[currentLang] || p.waiting.en}</td>
+                    <td class="px-5 py-4 text-xs text-earth-600">${p.safety[currentLang] || p.safety.en}</td>
+                </tr>
+            `).join('');
+        }
+
+        // --- Admin Submissions Table ---
+        function renderAdminSubmissions() {
+            const tbody = document.getElementById('admin-submissions-body');
+            if (!tbody) return;
+            tbody.innerHTML = ADMIN_SUBMISSIONS.map(sub => {
+                const d = DISEASES.find(x => x.id === sub.diseaseId);
+                const dName = d ? (d.name[currentLang] || d.name.en) : sub.diseaseId;
+                const badgeClass = sub.status === 'verified'
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : 'bg-amber-100 text-amber-800';
+                return `
+                    <tr>
+                        <td class="px-6 py-3.5 font-medium text-agro-900">${sub.user}</td>
+                        <td class="px-6 py-3.5">${t('crop_' + sub.crop)}</td>
+                        <td class="px-6 py-3.5">${dName}</td>
+                        <td class="px-6 py-3.5"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeClass}">${t('status_' + sub.status)}</span></td>
+                        <td class="px-6 py-3.5 text-right"><button onclick="showToast(t('${sub.toastKey}'))" class="text-xs font-semibold text-agro-700 hover:underline">${t(sub.actionKey)}</button></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // --- Auth Modal & Local User State ---
+        function selectAuthRole(role) {
+            const validRoles = ['farmer', 'agronomist', 'admin'];
+            const selected = validRoles.includes(role) ? role : 'farmer';
+            const input = document.getElementById('auth-role');
+            if (input) input.value = selected;
+
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                const active = btn.dataset.role === selected;
+                if (active) {
+                    if (selected === 'farmer') {
+                        btn.className = 'role-btn flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl border-2 border-agro-600 bg-agro-50 text-agro-800 text-xs font-bold transition';
+                    } else if (selected === 'agronomist') {
+                        btn.className = 'role-btn flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl border-2 border-sky-600 bg-sky-50 text-sky-800 text-xs font-bold transition';
+                    } else {
+                        btn.className = 'role-btn flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl border-2 border-amber-600 bg-amber-50 text-amber-800 text-xs font-bold transition';
+                    }
+                } else {
+                    btn.className = 'role-btn flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-xl border-2 border-earth-200 bg-white text-earth-700 hover:border-agro-300 text-xs font-semibold transition';
+                }
+            });
+        }
+
+        function getRoleBadgeStyle(role) {
+            if (role === 'admin') return 'bg-amber-100 text-amber-800 border-amber-200';
+            if (role === 'agronomist') return 'bg-sky-100 text-sky-800 border-sky-200';
+            return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+        }
+
+        function getRoleLabel(role) {
+            if (role === 'admin') return t('role_admin');
+            if (role === 'agronomist') return t('role_agronomist');
+            return t('role_farmer');
+        }
+
+        function updateRoleVisibility() {
+            const isAdmin = Boolean(currentUser && currentUser.role === 'admin');
+            const deskAdmin = document.getElementById('desktop-admin-nav');
+            const mobAdmin = document.getElementById('mobile-admin-nav');
+            if (deskAdmin) deskAdmin.classList.toggle('hidden', !isAdmin);
+            if (mobAdmin) mobAdmin.classList.toggle('hidden', !isAdmin);
+        }
+
+        function openAuthModal(mode = 'login') {
+            authMode = mode;
+            selectAuthRole((currentUser && currentUser.role) || 'farmer');
+            updateAuthModalUI();
+            const modal = document.getElementById('auth-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAuthModal() {
+            const modal = document.getElementById('auth-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleAuthMode() {
+            authMode = authMode === 'login' ? 'register' : 'login';
+            updateAuthModalUI();
+        }
+
+        function updateAuthModalUI() {
+            const isReg = authMode === 'register';
+            document.getElementById('auth-modal-title').textContent = isReg ? t('auth_title_register') : t('auth_title_login');
+            document.getElementById('auth-name-field').classList.toggle('hidden', !isReg);
+            document.getElementById('auth-submit-btn').textContent = isReg ? t('btn_register') : t('btn_login');
+            document.getElementById('auth-toggle-text').textContent = isReg ? t('auth_toggle_have_acc') : t('auth_toggle_no_acc');
+            document.getElementById('auth-toggle-btn').textContent = isReg ? t('btn_login') : t('btn_register');
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const name = document.getElementById('auth-name').value.trim() || email.split('@')[0];
+            const role = document.getElementById('auth-role').value || 'farmer';
+            currentUser = { name, email, role };
+            localStorage.setItem('agrocare_user', JSON.stringify(currentUser));
+            renderAuthNav();
+            closeAuthModal();
+            showToast(t('toast_welcome', { name: currentUser.name, role: getRoleLabel(role) }));
+            if (role === 'admin') {
+                navigateTo('admin');
+            } else {
+                navigateTo('dashboard');
+            }
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            localStorage.removeItem('agrocare_user');
+            renderAuthNav();
+            navigateTo('home');
+            showToast(t('toast_logout'));
+        }
+
+        function renderAuthNav() {
+            updateRoleVisibility();
+            const desktop = document.getElementById('auth-nav-area');
+            const mobile = document.getElementById('mobile-auth-area');
+            if (currentUser) {
+                const role = currentUser.role || 'farmer';
+                const badgeClass = getRoleBadgeStyle(role);
+                const roleText = getRoleLabel(role);
+                desktop.innerHTML = `
+                    <div class="flex items-center gap-1.5 bg-agro-50 border border-earth-200 px-2.5 py-1 rounded-full">
+                        <span class="text-xs font-semibold text-agro-900"><i class="fa-solid fa-user mr-1"></i> ${currentUser.name}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeClass}">${roleText}</span>
+                    </div>
+                    <button onclick="logoutUser()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-700 hover:bg-rose-50 transition">${t('btn_logout')}</button>
+                `;
+                mobile.innerHTML = `
+                    <div class="flex-1 flex flex-col items-center justify-center py-1.5 px-2 bg-agro-50 rounded-lg border border-earth-200">
+                        <span class="text-xs font-bold text-agro-900">${currentUser.name}</span>
+                        <span class="mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeClass}">${roleText}</span>
+                    </div>
+                    <button onclick="logoutUser(); toggleMobileMenu()" class="flex-1 py-2 rounded-lg text-xs font-semibold text-rose-700 border border-rose-200">${t('btn_logout')}</button>
+                `;
+            } else {
+                desktop.innerHTML = `
+                    <button onclick="openAuthModal('login')" class="px-4 py-2 rounded-lg text-sm font-semibold text-agro-700 hover:bg-agro-50 transition">${t('btn_login')}</button>
+                    <button onclick="openAuthModal('register')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-agro-700 text-white hover:bg-agro-600 shadow-sm transition">${t('btn_register')}</button>
+                `;
+                mobile.innerHTML = `
+                    <button onclick="openAuthModal('login'); toggleMobileMenu()" class="flex-1 py-2.5 rounded-lg text-sm font-semibold text-agro-700 border border-agro-200 hover:bg-agro-50">${t('btn_login')}</button>
+                    <button onclick="openAuthModal('register'); toggleMobileMenu()" class="flex-1 py-2.5 rounded-lg text-sm font-semibold bg-agro-700 text-white hover:bg-agro-600">${t('btn_register')}</button>
+                `;
+            }
+        }
+
+        // --- Toast Notification ---
+        let toastTimer;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+        }
+
+        // --- Initial Boot ---
+        window.addEventListener('DOMContentLoaded', () => {
+            document.documentElement.lang = currentLang;
+            const dSel = document.getElementById('lang-select-desktop');
+            const mSel = document.getElementById('lang-select-mobile');
+            if (dSel) dSel.value = currentLang;
+            if (mSel) mSel.value = currentLang;
+
+            applyTranslations();
+            navigateTo('home');
+            renderDashboard();
+            renderDiseases();
+            filterPesticides('All');
+            analyzeSoil(null);
+            renderAdminSubmissions();
+            renderAuthNav();
+            updateAuthModalUI();
+        });
+    </script>
+</body>
+</html>
