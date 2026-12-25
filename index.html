@@ -1339,7 +1339,7 @@
                     reader.readAsDataURL(file);
                 });
                 const library = DISEASES.filter(d => d.crop === crop).map(d => ({ id: d.id, name: d.name.en }));
-                const response = await fetch(`${window.AGROCARE_API_URL || 'https://YOUR-RENDER-SERVICE.onrender.com'}/api/diagnose`, {
+                const response = await fetch(`${window.AGROCARE_API_URL || 'https://agrocare-b3xo.onrender.com'}/api/diagnose`, {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ crop, language, mimeType: file.type || 'image/jpeg', image: imageData, library })
                 });
